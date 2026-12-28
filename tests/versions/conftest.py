@@ -31,6 +31,8 @@ def pytest_configure() -> None:
             "tests.versions",
         ],
         USE_TZ=True,
+        ROOT_URLCONF="tests.versions.views",
+        ALLOWED_HOSTS=["*"],
         SECRET_KEY=os.urandom(16).hex(),
         DEFAULT_AUTO_FIELD="django.db.models.BigAutoField",
     )

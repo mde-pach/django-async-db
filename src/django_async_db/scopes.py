@@ -106,7 +106,7 @@ class Stores:
         scope = open_scope()
         if scope and scope.on_threads and threading.get_ident() == scope.loop_thread:
             # for `transaction.on_commit`, which only takes note
-            used = self.threads.get(_sync_thread(), {}).get(name)
+            used = self.threads.get(sync_thread(), {}).get(name)
             if used is not None:
                 return used
         return getattr(self._store(), name)
@@ -129,10 +129,10 @@ class Stores:
             for thread, used in [*self.threads.items()]
             if used and any(connection.in_atomic_block for connection in used.values())
         ]
-        return bool(busy) and _sync_thread() in busy
+        return bool(busy) and sync_thread() in busy
 
 
-def _sync_thread() -> int | None:
+def sync_thread() -> int | None:
     """The one `sync_to_async` would use."""
     executor: Any = getattr(AsyncToSync.executors, "current", None)
     if executor:
@@ -248,6 +248,7 @@ def install() -> None:
     from django.db.models.fields import related_descriptors
     from django.utils import asyncio as guard
 
+    from . import requests
     from .wrapper import Bridged
 
     if isinstance(_django._connections, Stores):
@@ -266,6 +267,7 @@ def install() -> None:
         modules.append(fields)
     for module in modules:
         module.sync_to_async = _sync_to_async
+    requests.install()
 
     running_loop = asyncio.get_running_loop
 
