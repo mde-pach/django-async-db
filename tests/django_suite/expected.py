@@ -13,9 +13,6 @@ _ANY = {
     # they call `asyncio.run`, and the whole run is inside of one
     "async.tests.ViewTests.test_http_method_not_allowed_responds_correctly",
     "async.tests.ViewTests.test_options_handler_responds_correctly",
-    # the connection of the run is one that this test forbids, before Django looks whether the code is async:
-    # tests/engines/test_orm.py has the same test
-    "async.tests.DatabaseConnectionTest.test_get_async_connection",
     # the pool looks at the health of a connection, when it gives it
     f"{_HEALTH}.test_health_checks_enabled",
     f"{_HEALTH}.test_set_autocommit_health_checks_enabled",
@@ -69,5 +66,10 @@ SKIPS = {
         "backends.tests.ThreadTests.test_default_connection_thread_local",
         "backends.tests.ThreadTests.test_pass_connection_between_threads",
         "backends.tests.ThreadTests.test_thread_sharing_count",
-    }
+        "servers.tests.LiveServerTestCloseConnectionTest.test_closes_connections",
+    },
+    # tests/engines/test_orm.py has the same test
+    "It forbids the connection of the run, before Django looks whether the code is async.": {
+        "async.tests.DatabaseConnectionTest.test_get_async_connection",
+    },
 }

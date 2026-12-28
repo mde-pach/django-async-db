@@ -71,8 +71,10 @@ class Bridged(BaseDatabaseWrapper):
         given = self.settings_dict["OPTIONS"].get("pool")
         options = given if isinstance(given, dict) else {}
         dialect = self._dialect()
+        # another than `self`, which the pool would keep with its connection, even if nobody closed it
+        maker = type(self)(self.settings_dict, self.alias)
         return Pool(
-            lambda: self._connect(dialect),
+            lambda: maker._connect(dialect),
             dialect=dialect,
             pool_size=options.get("max_size", 20),
             max_overflow=0,

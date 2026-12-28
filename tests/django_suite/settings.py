@@ -19,6 +19,6 @@ def database(name: str) -> dict[str, Any]:
 
 
 DATABASES = {"default": database("default"), "other": database("other")}
-SECRET_KEY = "for the tests"
+SECRET_KEY = "django_tests_secret_key"  # some tests compare signatures
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 USE_TZ = False

@@ -29,7 +29,9 @@ class Pool(AsyncAdaptedQueuePool):
         super().dispose()
 
 
-class _Pools(dict[Any, tuple[Any, Pool]]):
+class _Pools(list[tuple[dict[str, Any], Pool]]):
+    """Each with the settings of its database."""
+
     end: AsyncGenerator[None]
 
     def __init__(self) -> None:
@@ -48,7 +50,7 @@ def pools_in_use() -> _Pools | None:
     return _pools.get(asyncio.get_running_loop())
 
 
-def pool_of(options: Any, make: Callable[[], Pool]) -> tuple[_Pools, Pool]:
+def pool_of(options: dict[str, Any], make: Callable[[], Pool]) -> tuple[_Pools, Pool]:
     """That of a database, and those of the loop, from bridged code. `options` is its part of the settings."""
     loop = asyncio.get_running_loop()
     if loop not in _pools:
@@ -56,10 +58,13 @@ def pool_of(options: Any, make: Callable[[], Pool]) -> tuple[_Pools, Pool]:
         pools.end = _closing(pools)
         wait(anext(pools.end))
     pools = _pools[loop]
-    key = id(options), options["NAME"]  # the name changes when Django tests
-    if key not in pools:
-        pools[key] = options, make()  # with the options, so that nothing else gets their id
-    return pools, pools[key][1]
+    # by what is in the settings: `connection.copy()` copies them too, and Django changes the name when it tests
+    for known, pool in pools:
+        if known == options:
+            return pools, pool
+    pool = make()
+    pools.append(({**options}, pool))
+    return pools, pool
 
 
 async def _closing(pools: _Pools) -> AsyncGenerator[None]:
@@ -76,7 +81,7 @@ async def _closing(pools: _Pools) -> AsyncGenerator[None]:
         await asyncio.gather(*pools.ending, return_exceptions=True)
         for stream in [*pools.streams]:
             await spawn(stream.end)
-        for _, pool in pools.values():
+        for _, pool in pools:
             await spawn(pool.dispose)
 
 
@@ -86,5 +91,6 @@ async def close_pools() -> None:
 
     The end of `asyncio.run`, or of the server, does it: this is to close them before. Another query opens some again.
     """
-    if pools := _pools.pop(asyncio.get_running_loop(), None):
+    pools = _pools.pop(asyncio.get_running_loop(), None)
+    if pools is not None:
         await pools.end.aclose()

@@ -978,6 +978,8 @@ class _Copy:
 class Dialect(PGDialectAsync_psycopg):
     """For the pool, which closes connections and checks them."""
 
+    has_terminate = True  # also one that was dropped without being closed, from the garbage collector
+
     def do_terminate(self, dbapi_connection: Any) -> None:
         dbapi_connection.terminate()
 

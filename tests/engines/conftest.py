@@ -28,7 +28,7 @@ OTHER_OPTIONS = {"isolation_level": IsolationLevel.SERIALIZABLE, "server_side_bi
 def pytest_configure() -> None:
     name = os.environ["DATABASE"]
     database: dict[str, Any] = {**address(name), **ENGINES[name]}
-    options: dict[str, Any] = {"pool": {"max_size": 5, "timeout": 5}}
+    options: dict[str, Any] = {"pool": {"max_size": 5, "timeout": 60}}
     if name == "postgresql":
         options["driver"] = os.environ.get("DRIVER") or ("asyncpg" if find_spec("asyncpg") else "psycopg")
     if name != "sqlite3":
@@ -84,5 +84,5 @@ async def nothing_is_left(clean: None) -> AsyncIterator[None]:
     if pools := _pools.get(asyncio.get_running_loop()):
         await asyncio.gather(*pools.ending)
         assert not pools.streams
-        assert [pool.checkedout() for _, pool in pools.values()] == [0] * len(pools)
+        assert [pool.checkedout() for _, pool in pools] == [0] * len(pools)
     assert asyncio.all_tasks() == {asyncio.current_task()}

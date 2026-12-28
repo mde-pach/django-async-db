@@ -96,7 +96,12 @@ async def cut_after(steps: int, work: Callable[[], Awaitable[Any]]) -> bool:
         await CutAfter(work(), steps)
 
     task = asyncio.create_task(main())
-    await asyncio.wait([task])
+    try:
+        await asyncio.wait([task])
+    finally:  # another task of the test has failed: this one must not keep its transaction
+        if not task.done():
+            task.cancel()
+            await asyncio.wait([task])
     if not task.cancelled():
         task.result()
     return task.cancelled()
@@ -273,7 +278,7 @@ async def test_first_queries_at_once_share_a_pool() -> None:
     await asyncio.gather(*[Group.objects.acount() for _ in range(30)])
     pools = pools_in_use()
     assert pools
-    [(_, pool)] = pools.values()
+    [(_, pool)] = pools
     assert pool.checkedin() <= pool.size() == 5
 
 
@@ -415,3 +420,40 @@ async def test_a_reading_that_stops_in_a_later_transaction() -> None:
 
     await Group.objects.abulk_create([Group(name=f"g{number}") for number in range(5)])
     assert await run_sync(read) == 6
+
+
+async def test_copies_share_the_pool() -> None:
+    def ask() -> int:
+        copied = connection.copy()
+        with copied.cursor() as cursor:
+            cursor.execute(NUMBER)
+            number = int(cursor.fetchone()[0])
+        copied.close()
+        return number
+
+    assert len({await run_sync(ask) for _ in range(5)}) == 1
+    pools = pools_in_use()
+    assert pools and len(pools) == 1
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+async def test_a_connection_that_nobody_closes() -> None:
+    """A copy, as Django's documentation of threads tells to make: it is closed once it is collected."""
+
+    def leave() -> int:
+        with connection.copy().cursor() as cursor:
+            cursor.execute(NUMBER)
+            return int(cursor.fetchone()[0])
+
+    sessions = "pg_stat_activity where pid" if ENGINE == "postgresql" else "information_schema.processlist where id"
+
+    def is_open(number: int) -> bool:
+        with connection.cursor() as cursor:
+            cursor.execute(f"select count(*) from {sessions} = %s", [number])
+            return bool(cursor.fetchone()[0])
+
+    number = await run_sync(leave)
+    gc.collect()
+    async with asyncio.timeout(60):  # the server needs a moment to see it
+        while await run_sync(is_open, number):
+            await asyncio.sleep(0.02)

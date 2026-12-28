@@ -8,6 +8,7 @@ of each test, of its fixtures and of the migrations goes through the async drive
 """
 
 import asyncio
+import gc
 import os
 import runpy
 import sys
@@ -31,14 +32,18 @@ async def run(folder: Path, modules: list[str]) -> None:
     def setup_and_install(set_prefix: bool = True) -> None:
         setup(set_prefix)
         install()
-        features = connections["default"].features
-        features.django_test_expected_failures = FAILURES[os.environ["DRIVER"]]
-        features.django_test_skips = {**features.django_test_skips, **SKIPS}
+        for alias in connections:
+            features = connections[alias].features
+            features.django_test_expected_failures = FAILURES[os.environ["DRIVER"]]
+            features.django_test_skips = {**features.django_test_skips, **SKIPS}
 
     destroy: Any = BaseDatabaseCreation.destroy_test_db
 
     def close_and_destroy(*args: Any, **options: Any) -> None:
-        wait(close_pools())  # a database that still has a connection cannot be dropped
+        # A database that still has a connection cannot be dropped. Some tests drop a copy of a connection without closing
+        # it: a sync driver then does.
+        wait(close_pools())
+        gc.collect()
         destroy(*args, **options)
 
     library: Any = django
