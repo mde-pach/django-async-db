@@ -50,5 +50,16 @@ the versions are limited to those that the tests run with:
 | asyncpg | 0.32 |
 | psycopg | 3.2 and later; 3.3 with asyncpg |
 
+## Tests
+
+- [Django's own tests](https://github.com/django/django/tree/main/tests) run on each async driver: all those of the apps
+  that have models. The run is one sync function, bridged from its start to its end, as SQLAlchemy does for its async
+  drivers. What cannot pass there is
+  [listed with the reasons](https://github.com/mde-pach/django-async-db/blob/main/tests/django_suite/expected.py).
+- Tasks are cancelled at each moment where they wait, one after the other: what they wrote is there in full or not at
+  all, and no connection is lost.
+- Connections are closed by the server in the middle of a transaction or of a reading, and pools are exhausted.
+- Generated values are written, read and searched with the async driver, and compared with Django's sync one.
+
 The tests run on Linux with PostgreSQL 17 and MySQL 8.4, with the oldest versions allowed, with each version of Django,
 and on each version of Python from 3.11. On macOS, the tests that need no server run too. Windows is not tested.

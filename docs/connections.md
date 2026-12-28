@@ -9,7 +9,7 @@ a `pool`: count both in the limit of the server.
 | In `OPTIONS["pool"]` | Default | |
 | --- | --- | --- |
 | `max_size` | 20 | Connections at most. A query waits for one when they are all used |
-| `timeout` | 30 | Seconds it waits before an error |
+| `timeout` | 30 | Seconds it waits before an `OperationalError` |
 | `max_lifetime` | 3600 | Seconds before a connection is replaced |
 
 `CONN_HEALTH_CHECKS=True` checks a connection each time it is used. Without it, the first query after a restart of the
@@ -33,6 +33,10 @@ PostgreSQL prepares a query once for each text, and asyncpg keeps the last 100. 
 `prefetch_related` have one text for any values, their list is sent as one parameter: the server sees `id = ANY($1)`
 instead of `id IN ($1, $2, $3)`, which means the same, without a limit on the number of values. `str(queryset.query)` and
 `connection.queries` still show `IN`.
+
+When a request is cancelled while asyncpg opens its connection, asyncpg may log
+`Future exception was never retrieved ... unexpected connection_lost() call`. Nothing is lost: it is about the connection
+that was given up.
 
 When a table changes while the server runs, asyncpg prepares its queries again. One case fails, once for the whole
 process: a query that is not the first of its transaction, with `cached statement plan is invalid`.

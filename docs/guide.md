@@ -37,6 +37,17 @@ one after the other. Such a task cannot open a nested `atomic`: the savepoints o
 As two queries may use two connections, what `SET` changes does not last until the next query, unless both are in a
 transaction.
 
+## Reading by parts
+
+`aiterator` keeps its connection until the last row, or until you leave the loop. When it starts within a transaction, it
+has to end there too: the server closes its cursor with the transaction, and the next part is then an error.
+
+## Requests that are cancelled
+
+A task can be cancelled at any moment: a client that leaves, `asyncio.timeout`, the end of a `TaskGroup`. Its transaction
+is then rolled back, and its connection is closed instead of going back to the pool, as it may be in the middle of a
+query. If the task is cancelled while the server commits, the transaction may be written or not, but never in part.
+
 ## Sync code that uses the ORM
 
 `run_sync` calls sync code from an async view, without a thread:

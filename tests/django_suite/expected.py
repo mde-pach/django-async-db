@@ -53,7 +53,13 @@ FAILURES = {
         f"{_CURSORS}.test_server_side_binding",
     },
     "psycopg": _ANY | _ANY_POSTGRESQL,
-    "aiomysql": _ANY,
+    "aiomysql": _ANY
+    | {
+        # it waits for a query of each `init_connection_state`: one connection of the pool has it once
+        "backends.mysql.tests.IsolationLevelTests.test_auto_is_null_auto_config",
+        # mysqlclient gives bytes there and PyMySQL text, for the same SQL
+        "backends.mysql.test_schema.SchemaEditorTests.test_quote_value",
+    },
 }
 
 SKIPS = {

@@ -7,4 +7,5 @@ First version.
 - Django's async ORM on async drivers: PostgreSQL with asyncpg or psycopg 3, MySQL and MariaDB with aiomysql.
 - `atomic` for async code, and `run_sync` for sync code that uses the ORM.
 - A warning when sync code blocks the event loop.
+- Tested with Django's own tests on each async driver.
 - `install`, `on_threads` and `close_pools` for a framework built on top.
