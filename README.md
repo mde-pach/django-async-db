@@ -1,7 +1,9 @@
 # django-async-db
 
+[![CI](https://github.com/mde-pach/django-async-db/actions/workflows/ci.yml/badge.svg)](https://github.com/mde-pach/django-async-db/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20to%203.15-blue)
 ![OS](https://img.shields.io/badge/os-linux%20%7C%20macos-blue)
+![License](https://img.shields.io/github/license/mde-pach/django-async-db)
 
 Django's own async ORM, on real async drivers.
 
