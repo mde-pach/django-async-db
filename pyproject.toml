@@ -1,0 +1,122 @@
+[project]
+name = "django-async-db"
+dynamic = ["version"]
+description = "Django's async ORM on real async drivers, without threads: PostgreSQL, MySQL and MariaDB."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Maxime de Pachtere" }]
+keywords = ["django", "orm", "async", "asyncio", "asyncpg", "psycopg", "aiomysql"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Database",
+    "Typing :: Typed",
+]
+# A limit such as `<6.2` is there because private parts are used: the next version is tested, then allowed.
+dependencies = [
+    # the first one whose `ThreadSensitiveContext` takes an executor
+    "asgiref>=3.14,<4",
+    "django>=5.2,<6.2",
+    # its greenlets, async drivers and pool
+    "sqlalchemy[asyncio]>=2.1.7,<2.2",
+]
+
+[project.optional-dependencies]
+psycopg = ["psycopg[binary,pool]>=3.2"]
+# psycopg stays for sync code, and for the values that asyncpg reads in another way: private parts of both are used
+asyncpg = ["asyncpg>=0.32,<0.33", "psycopg[binary,pool]>=3.3.1,<3.4"]
+mysql = ["aiomysql>=0.3", "cryptography>=42"]
+
+[project.urls]
+Documentation = "https://mde-pach.github.io/django-async-db/"
+Repository = "https://github.com/mde-pach/django-async-db"
+Changelog = "https://github.com/mde-pach/django-async-db/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "django-async-db[asyncpg,mysql]",
+    "django-stubs>=5.2",
+    "httpx>=0.28",
+    "hypothesis>=6.150",
+    "mkdocs-material>=9.6",
+    "mypy>=2.5",
+    "pytest>=9",
+    "pytest-asyncio>=1",
+    "ruff>=0.17",
+    "ty>=1.5",
+    "uvicorn>=0.50",
+]
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+# outside a git repository (no tag to read)
+fallback-version = "0.0.0"
+
+[tool.uv]
+# rebuild the dev version after each commit or tag
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "example"]
+
+[[tool.mypy.overrides]]
+module = ["aiomysql.*", "MySQLdb.*", "pymysql.*"]
+ignore_missing_imports = true
+
+# adapters between classes of SQLAlchemy and Django, which are not all typed
+[[tool.mypy.overrides]]
+module = "django_async_db.*"
+disallow_untyped_calls = false
+
+[tool.ty.rules]
+# the tests run with versions of Django that do not have what replaces it
+deprecated = "ignore"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*" = ["RUF012"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+# the tests of each engine run in a process of their own
+patch = ["subprocess"]
+# no `concurrency = ["greenlet"]`: it sometimes freezes a program with many threads. Before Python 3.14, some lines
+# that follow a wait on the database are then not counted, though they run
+sigterm = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

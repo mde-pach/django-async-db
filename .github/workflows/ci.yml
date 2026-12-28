@@ -1,0 +1,151 @@
+# Each part calls a central workflow (its uses: line), pinned to a commit Dependabot moves:
+# improvements arrive with that bump, and this file stays as it is.
+# Yours to change, kept when the setup is run again: the with: values, an `if:` to switch a part off,
+# a part replaced by your own job of the same name, and your own jobs (list them in report's needs).
+name: ci
+on:
+  pull_request:
+    # closed: the docs part removes the pull request's preview
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+  push:
+    branches: ['main']
+  merge_group:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      pythons:
+        description: JSON list of Python versions to test instead of the classifiers' ones
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ inputs.pythons }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Each part is granted the most its central jobs may need; each of those jobs takes only what it uses.
+jobs:
+  # lint, types, tests on every Python × system; on a pull request, the comment as the run starts
+  checks:
+    uses: mde-pach/kixit/.github/workflows/python-checks.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: read, actions: read, pull-requests: write}
+    with:
+      pythons: ${{ inputs.pythons }}
+      services: '{"postgresql": {"image": "postgres:17", "ports": ["5432:5432"], "env": {"POSTGRES_HOST_AUTH_METHOD": "trust"}, "options": ["--health-cmd", "pg_isready -U postgres", "--health-interval", "2s", "--health-retries", "30"]}, "mysql": {"image": "mysql:8.4", "ports": ["3306:3306"], "env": {"MYSQL_ALLOW_EMPTY_PASSWORD": "yes"}, "options": ["--health-cmd", "mysqladmin ping -h 127.0.0.1", "--health-interval", "2s", "--health-retries", "60"]}}'
+      # Services start on Linux runners only; macOS and Windows run the same pytest without them.
+      # Making the tests that need them cope is up to you, e.g. a skipif mark on the fixtures
+      # that reach them (pytest-fixturised-marker).
+      # The pattern: https://github.com/mde-pach/kixit/blob/main/docs/recipes/python-lib/test-services.md
+
+  # sdist and wheel, checked and smoke-tested
+  build:
+    uses: mde-pach/kixit/.github/workflows/python-build.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: read}
+
+  # with mkdocs.yml: built on pull requests that change the docs and previewed, removed when they
+  # close; the default branch's at /main/ on gh-pages. Without it, nothing runs.
+  docs:
+    uses: mde-pach/kixit/.github/workflows/python-docs.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: write, actions: read, pull-requests: write}
+
+  # each version of Django, and the oldest version that pyproject.toml allows of each library; the
+  # checks above have the locked ones. MariaDB, and the second type checker, are here too
+  versions:
+    name: ${{ matrix.versions }}, Python ${{ matrix.python }}, ${{ matrix.mysql }}
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: "3.11", versions: oldest, mysql: "mysql:8.4"}
+          - {python: "3.14", versions: Django 5.2, mysql: "mysql:8.4"}
+          - {python: "3.12", versions: Django 6.0, mysql: "mysql:8.4"}
+          - {python: "3.14", versions: Django 6.1, mysql: "mariadb:11.8"}
+    services:
+      postgresql:
+        image: postgres:17
+        env: {POSTGRES_HOST_AUTH_METHOD: trust}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+      mysql:
+        image: ${{ matrix.mysql }}
+        env: {MYSQL_ALLOW_EMPTY_PASSWORD: "yes"}
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 || mariadb-admin ping -h 127.0.0.1" --health-interval 2s --health-retries 60
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+      VERSIONS: ${{ matrix.versions }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {enable-cache: false}
+      - name: Install the libraries
+        run: |
+          if [ "$VERSIONS" = oldest ]; then
+            uv sync --resolution lowest-direct
+          else
+            uv sync
+            uv pip install --python .venv "django~=${VERSIONS#Django }.0"
+          fi
+          uv pip list --python .venv
+      - name: pytest
+        run: uv run --no-sync pytest -v
+      - name: ty
+        if: matrix.versions == 'Django 6.1'
+        run: uv run --no-sync ty check
+
+  # Django's own tests, with each query on an async driver: see tests/django_suite/run.py
+  django:
+    name: Django's own tests, ${{ matrix.driver }}
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {database: postgresql, driver: asyncpg}
+          - {database: postgresql, driver: psycopg}
+          - {database: mysql, driver: aiomysql}
+    services:
+      postgresql:
+        image: postgres:17
+        env: {POSTGRES_HOST_AUTH_METHOD: trust}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env: {MYSQL_ALLOW_EMPTY_PASSWORD: "yes"}
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 2s --health-retries 60
+    env:
+      UV_PYTHON: "3.14"
+      DATABASE: ${{ matrix.database }}
+      DRIVER: ${{ matrix.driver }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {enable-cache: false}
+      - name: The tests of the version that is installed
+        run: |
+          uv sync --locked
+          version=$(uv run --no-sync python -c "import django; print(django.__version__)")
+          git clone --quiet --depth 1 --branch "$version" https://github.com/django/django "$RUNNER_TEMP/django"
+      - name: Run them
+        run: uv run --no-sync python -m tests.django_suite.run "$RUNNER_TEMP/django/tests"
+
+  # the check to require on the default branch: it fails when any job it waits for failed
+  report:
+    if: ${{ !cancelled() }}
+    needs: [checks, build, docs, versions, django]
+    uses: mde-pach/kixit/.github/workflows/python-report.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: read, actions: read, checks: read, pull-requests: write}
+    with:
+      needs: ${{ toJSON(needs) }}
