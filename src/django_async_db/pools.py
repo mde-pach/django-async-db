@@ -50,7 +50,12 @@ def pools_in_use() -> _Pools | None:
     return _pools.get(asyncio.get_running_loop())
 
 
-def pool_of(options: dict[str, Any], make: Callable[[], Pool]) -> tuple[_Pools, Pool]:
+def _own(settings: dict[str, Any]) -> dict[str, Any]:
+    """A copy that no change reaches. Only of the dicts: some values have no copy, such as an `SSLContext`."""
+    return {name: _own(value) if isinstance(value, dict) else value for name, value in settings.items()}
+
+
+def pool_of(options: dict[str, Any], make: Callable[[dict[str, Any]], Pool]) -> tuple[_Pools, Pool]:
     """That of a database, and those of the loop, from bridged code. `options` is its part of the settings."""
     loop = asyncio.get_running_loop()
     if loop not in _pools:
@@ -62,8 +67,10 @@ def pool_of(options: dict[str, Any], make: Callable[[], Pool]) -> tuple[_Pools, 
     for known, pool in pools:
         if known == options:
             return pools, pool
-    pool = make()
-    pools.append(({**options}, pool))
+    # its own settings, to find it and to connect: those of a connection may change, and lead to another database
+    settings = _own(options)
+    pool = make(settings)
+    pools.append((settings, pool))
     return pools, pool
 
 

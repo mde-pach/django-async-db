@@ -55,7 +55,16 @@ async def add_book(request):
     return JsonResponse({"id": book.pk})
 ```
 
-`atomic` is Django's, which also works with `async with`. `run_sync` calls sync code that uses the ORM, without a thread:
+Django's `transaction.atomic` has no `async with`: it only works in sync code. This `atomic` is a subclass of it, which
+gives the task a connection of its own until the end of the block. Savepoints, `durable` and `on_commit` are Django's.
+
+| Where | Which one |
+| --- | --- |
+| Sync views and functions, `save()`, commands | `transaction.atomic`, as before |
+| A sync function that `run_sync` calls | `transaction.atomic`, as before |
+| `async with`, or on an `async def` | `django_async_db.atomic` |
+
+`run_sync` calls sync code that uses the ORM, without a thread:
 
 ```python notest
 from django_async_db import run_sync
