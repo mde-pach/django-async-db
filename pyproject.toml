@@ -50,12 +50,15 @@ Changelog = "https://github.com/mde-pach/django-async-db/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
+    "adrf>=0.1.14",
     "django-async-db[asyncpg,mysql]",
+    "django-ninja>=1.8",
     "django-stubs>=5.2",
     "httpx>=0.28",
     "hypothesis>=6.150",
     "zensical>=0.1.8",
     "mypy>=2.5",
+    "nanodjango>=0.18",
     "packaging>=25",
     "pytest>=9",
     "pytest-asyncio>=1",

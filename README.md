@@ -109,6 +109,13 @@ total = await run_sync(compute_total, order)
 The function runs on the event loop, and other requests are served while it waits for the database. For functions that
 wait for something else, such as an HTTP API, or that do heavy computation, use asgiref's `sync_to_async()`.
 
+### With other frameworks
+
+It works with [Django Ninja](https://mde-pach.github.io/django-async-db/frameworks/#django-ninja),
+[nanodjango](https://mde-pach.github.io/django-async-db/frameworks/#nanodjango), and
+[Django REST framework](https://mde-pach.github.io/django-async-db/frameworks/#django-rest-framework) with adrf for async
+views. The documentation shows the setup of each.
+
 The [example project](https://github.com/mde-pach/django-async-db/tree/main/example) shows all of this in a small
 application.
 
