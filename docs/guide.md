@@ -2,7 +2,8 @@
 
 ## Transactions
 
-`atomic` is Django's `transaction.atomic`, which also works with `async with`, and on an `async def`:
+Django's `transaction.atomic` only works in synchronous code. `atomic` is a subclass of it that also works with
+`async with`, and as a decorator on an `async def`:
 
 ```{.python notest}
 from django_async_db import atomic
@@ -48,9 +49,28 @@ A task can be cancelled at any moment: a client that leaves, `asyncio.timeout`, 
 is then rolled back, and its connection is closed instead of going back to the pool, as it may be in the middle of a
 query. If the task is cancelled while the server commits, the transaction may be written or not, but never in part.
 
-## Sync code that uses the ORM
+## Synchronous code that uses the ORM
 
-`run_sync` calls sync code from an async view, without a thread:
+An ASGI server handles many requests in one thread, and each `await` lets it serve another one. A function defined with
+`def` cannot do this, so Django raises `SynchronousOnlyOperation` when one runs a query from async code:
+
+```{.python notest}
+def compute_total(order):
+    return sum(line.price for line in order.lines.all())
+
+
+async def show_total(request):
+    order = await Order.objects.aget(id=1)
+    total = compute_total(order)  # SynchronousOnlyOperation
+```
+
+The best solution is to write the function with `async def` and the async API. When you cannot, for example because it
+belongs to a library, there are two ways to call it:
+
+| | Where the function runs | Use it for |
+| --- | --- | --- |
+| `await run_sync(compute_total, order)` | on the event loop, paused at each query | functions that mostly run queries |
+| `await sync_to_async(compute_total)(order)` | in a worker thread | HTTP calls, files, heavy computation |
 
 ```{.python notest}
 from django_async_db import run_sync
@@ -58,8 +78,7 @@ from django_async_db import run_sync
 total = await run_sync(compute_total, order)
 ```
 
-Use it for code that mostly asks the database. For anything else that takes time, use `sync_to_async`. Within `atomic`,
-both are part of the transaction.
+Inside `atomic`, the queries of both are part of the transaction.
 
 ## Code that blocks
 

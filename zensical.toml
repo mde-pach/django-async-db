@@ -1,0 +1,33 @@
+[project]
+site_name = "django-async-db"
+site_description = "Async database backends for Django: its ORM on asyncpg, psycopg 3 and aiomysql."
+site_url = "https://mde-pach.github.io/django-async-db/"
+repo_url = "https://github.com/mde-pach/django-async-db"
+nav = [
+  { "Get started" = "index.md" },
+  { "Guide" = "guide.md" },
+  { "Connections and drivers" = "connections.md" },
+  { "Reference" = "reference.md" },
+  { "How it works" = "how-it-works.md" },
+]
+
+[project.theme]
+features = ["content.code.copy"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Light mode"
+
+[project.markdown_extensions]
+admonition = {}
+def_list = {}
+pymdownx.superfences = {}
+tables = {}

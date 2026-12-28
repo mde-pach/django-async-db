@@ -1,7 +1,7 @@
 [project]
 name = "django-async-db"
 dynamic = ["version"]
-description = "Django's async ORM on real async drivers, without threads: PostgreSQL, MySQL and MariaDB."
+description = "Async database backends for Django: its ORM on asyncpg, psycopg 3 and aiomysql."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -54,8 +54,9 @@ dev = [
     "django-stubs>=5.2",
     "httpx>=0.28",
     "hypothesis>=6.150",
-    "mkdocs-material>=9.6",
+    "zensical>=0.1.8",
     "mypy>=2.5",
+    "packaging>=25",
     "pytest>=9",
     "pytest-asyncio>=1",
     "ruff>=0.17",
