@@ -873,6 +873,8 @@ class Stream(Streaming, Cursor):
 
     @bridged
     def _read(self, size: int | None) -> list[tuple[Any, ...]]:
+        if self.closed:
+            raise psycopg.InterfaceError("the cursor is closed")
         with _errors:
             count = "ALL" if size is None else size
             found = wait(self.connection.ask(f"FETCH FORWARD {count} FROM {self.quoted}", (), is_cached=False))
@@ -883,14 +885,22 @@ class Stream(Streaming, Cursor):
         while rows := self._read(self.itersize):
             yield from rows
 
-    def close_for_good(self) -> None:
-        real = self.connection.real
-        if self.is_open and not self.wrapper.is_broken and not real.is_closed():
-            self.is_open = False
-            with _errors:
-                # one in a transaction that failed is gone
-                if self.connection.info.transaction_status == TransactionStatus.IDLE or self.wrapper.is_usable():
-                    wait(real.execute(f"CLOSE {self.quoted}"))
+    def close_on_server(self) -> None:
+        connection = self.connection
+        status = connection.info.transaction_status
+        if not self.is_open or self.closed or status == TransactionStatus.UNKNOWN:
+            return
+        if not self.is_held:
+            if status == TransactionStatus.IDLE:
+                return
+            name = sql.Literal(self.name).as_string(None)
+            [found] = self._run(f"SELECT 1 FROM pg_catalog.pg_cursors WHERE name = {name}", None, False)
+            if not found.rows:
+                return
+        with _errors:
+            wait(connection.real.execute(f"CLOSE {self.quoted}"))
+
+    def close_here(self) -> None:
         Cursor.close(self)
 
 

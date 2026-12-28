@@ -1,12 +1,14 @@
 """A Django project whose database is that of DATABASE: tests/test_engines.py runs these with each engine."""
 
+import asyncio
 import os
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from importlib.util import find_spec
 from typing import Any
 
 import django
 import pytest
+import pytest_asyncio
 from django.conf import settings
 from psycopg import IsolationLevel
 
@@ -71,3 +73,16 @@ def clean(databases: None) -> None:
         Group.objects.using(alias).all().delete()
         User.objects.using(alias).all().delete()
         connections[alias].close()
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def nothing_is_left(clean: None) -> AsyncIterator[None]:
+    """After each test: no connection that nobody gave back, and no task."""
+    from django_async_db.pools import _pools
+
+    yield
+    if pools := _pools.get(asyncio.get_running_loop()):
+        await asyncio.gather(*pools.ending)
+        assert not pools.streams
+        assert [pool.checkedout() for _, pool in pools.values()] == [0] * len(pools)
+    assert asyncio.all_tasks() == {asyncio.current_task()}

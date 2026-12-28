@@ -11,9 +11,10 @@ import asyncio
 from typing import Any
 
 from django.db.backends.base.base import BaseDatabaseWrapper
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
-from .bridge import bridged, is_bridged, spawn
-from .pools import Pool, pool_of, pools_in_use
+from .bridge import bridged, is_bridged, is_cut, spawn
+from .pools import Pool, pool_of
 from .scopes import open_scope
 
 
@@ -37,7 +38,9 @@ class Bridged(BaseDatabaseWrapper):
 
     #: Whether the async driver of this engine is installed.
     has_driver = False
-    is_streaming = False
+    #: the reading by parts that is in progress on its connection
+    stream: "Streaming | None" = None
+    Database: Any  # the module of the sync driver, with its errors
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -82,8 +85,12 @@ class Bridged(BaseDatabaseWrapper):
 
     @bridged
     def _acquire(self) -> Any:
-        self._pool = pool_of(self.settings_dict, self._make_pool)
-        self._entry = self._pool.connect()
+        self.pools, self._pool = pool_of(self.settings_dict, self._make_pool)
+        try:
+            self._entry = self._pool.connect()
+        except PoolTimeout as error:  # none was given back in time: an error that the code of a project can catch
+            raise self.Database.OperationalError(str(error)) from error
+        self.autocommit = True  # it is in no transaction, whatever became of the one before
         return self._entry.dbapi_connection
 
     def close_if_health_check_failed(self) -> None:
@@ -92,6 +99,16 @@ class Bridged(BaseDatabaseWrapper):
 
     def get_new_connection(self, conn_params: Any) -> Any:
         return self._acquire() if self.is_async else super().get_new_connection(conn_params)
+
+    def set_autocommit(self, autocommit: bool, *args: Any, **kwargs: Any) -> None:
+        if self.is_async and autocommit and not self.autocommit and is_cut():
+            # The end of a transaction that was cut. Its connection is lost: Django would ask it something, whose error
+            # would hide the cut, or open another only for this.
+            self.is_broken = True
+            self.autocommit = True
+            self.close()
+        else:
+            super().set_autocommit(autocommit, *args, **kwargs)
 
     def _set_autocommit(self, autocommit: bool) -> None:
         django: Any = super()
@@ -114,7 +131,9 @@ class Bridged(BaseDatabaseWrapper):
     def _release(self) -> None:
         if self.connection is None:
             return
-        is_clean = not self.is_broken and not self._pool.is_closed and self._is_idle()
+        is_clean = not (self.is_broken or self._pool.is_closed or self.stream) and self._is_idle()
+        if self.stream:
+            self.stream.forget()
         self.connection = None
         self.is_broken = False
         if is_clean:
@@ -125,23 +144,35 @@ class Bridged(BaseDatabaseWrapper):
 
 
 class Streaming:
-    """A cursor on the server: its connection is given back once it is read, not after each part."""
+    """
+    A cursor on the server, which Django reads by parts for `iterator` and `aiterator`.
+
+    Its connection is not given back after each part, as any other, but once the reading ends: at the last row, when the
+    code stops before, or when the transaction it was opened in ends, as the server then closes it.
+    """
 
     wrapper: Any
+    #: Whether it lives longer than its transaction: it was opened outside of any.
+    is_held: bool
 
     def start(self, wrapper: Any) -> None:
         self.wrapper = wrapper
         self.loop = asyncio.get_running_loop()
-        wrapper.is_streaming = True
-        self.pools = pools_in_use()
+        self.is_held = not wrapper.in_atomic_block
+        wrapper.stream = self
+        self.pools = wrapper.pools
         self.pools.streams.add(self)
 
-    def close_for_good(self) -> None:
-        """On the server."""
+    def close_on_server(self) -> None:
+        """Nothing if the server has closed it already: an error would break the transaction in progress."""
+        raise NotImplementedError
+
+    def close_here(self) -> None:
+        """It cannot be read any more: its connection may be that of another request."""
         raise NotImplementedError
 
     def close(self) -> None:
-        if not self.wrapper.is_streaming:
+        if self not in self.pools.streams:
             return
         if is_bridged():
             self.end()
@@ -157,10 +188,17 @@ class Streaming:
     def end(self) -> None:
         if self not in self.pools.streams:
             return
-        self.pools.streams.remove(self)
-        self.wrapper.is_streaming = False
         try:
-            self.close_for_good()
+            self.close_on_server()
+        except self.wrapper.Database.Error:
+            self.wrapper.is_broken = True  # it may still be there: nobody else gets this connection
         finally:
+            self.forget()
             if not self.wrapper.in_atomic_block:
                 self.wrapper.close()
+
+    def forget(self) -> None:
+        self.pools.streams.discard(self)
+        if self.wrapper.stream is self:
+            self.wrapper.stream = None
+        self.close_here()

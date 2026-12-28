@@ -94,8 +94,15 @@ class Stream(Streaming, Proxy, AsyncAdapt_psycopg_ss_cursor):
             return connection.cursor(**options)
         return ServerSideCursor(connection, **options)
 
-    def close_for_good(self) -> None:
+    def close_on_server(self) -> None:
+        real: Any = self._cursor
+        real._described = self.is_held  # psycopg then looks whether it is still there, for one of a transaction
         AsyncAdapt_psycopg_ss_cursor.close(self)
+
+    def close_here(self) -> None:
+        real: Any = self._cursor
+        if real is not None:
+            real._closed = True
 
 
 class Connection(Proxy, AsyncAdapt_psycopg_connection):

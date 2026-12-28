@@ -43,31 +43,41 @@ class _Pools(dict[Any, tuple[Any, Pool]]):
 _pools: WeakKeyDictionary[asyncio.AbstractEventLoop, _Pools] = WeakKeyDictionary()
 
 
-def pools_in_use() -> _Pools:
-    """Those of the running loop, where a connection was taken."""
-    return _pools[asyncio.get_running_loop()]
+def pools_in_use() -> _Pools | None:
+    """Those of the running loop, if a connection was taken since they were closed."""
+    return _pools.get(asyncio.get_running_loop())
 
 
-def pool_of(options: Any, make: Callable[[], Pool]) -> Pool:
-    """That of a database, from bridged code. `options` is its part of the settings."""
+def pool_of(options: Any, make: Callable[[], Pool]) -> tuple[_Pools, Pool]:
+    """That of a database, and those of the loop, from bridged code. `options` is its part of the settings."""
     loop = asyncio.get_running_loop()
     if loop not in _pools:
         _pools[loop] = pools = _Pools()
-        pools.end = _closing()
+        pools.end = _closing(pools)
         wait(anext(pools.end))
     pools = _pools[loop]
     key = id(options), options["NAME"]  # the name changes when Django tests
     if key not in pools:
         pools[key] = options, make()  # with the options, so that nothing else gets their id
-    return pools[key][1]
+    return pools, pools[key][1]
 
 
-async def _closing() -> AsyncGenerator[None]:
-    """`asyncio.run`, like the servers, ends the generators of the loop before it closes it."""
+async def _closing(pools: _Pools) -> AsyncGenerator[None]:
+    """
+    `asyncio.run`, like the servers, ends the generators of the loop before it closes it.
+
+    It closes these pools and no other: `close_pools` may have been called since, and newer ones be in use.
+    """
     try:
         yield
     finally:
-        await close_pools()
+        if pools_in_use() is pools:
+            del _pools[asyncio.get_running_loop()]
+        await asyncio.gather(*pools.ending, return_exceptions=True)
+        for stream in [*pools.streams]:
+            await spawn(stream.end)
+        for _, pool in pools.values():
+            await spawn(pool.dispose)
 
 
 async def close_pools() -> None:
@@ -76,9 +86,5 @@ async def close_pools() -> None:
 
     The end of `asyncio.run`, or of the server, does it: this is to close them before. Another query opens some again.
     """
-    pools = _pools.pop(asyncio.get_running_loop(), _Pools())
-    await asyncio.gather(*pools.ending, return_exceptions=True)
-    for stream in [*pools.streams]:
-        await spawn(stream.end)
-    for _, pool in pools.values():
-        await spawn(pool.dispose)
+    if pools := _pools.pop(asyncio.get_running_loop(), None):
+        await pools.end.aclose()

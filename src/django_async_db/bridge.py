@@ -10,6 +10,7 @@ trip to a thread and back also needs that thread to be free.
 """
 
 import asyncio
+import sys
 from collections.abc import Callable, Coroutine
 from contextvars import ContextVar
 from functools import wraps
@@ -65,3 +66,9 @@ def bridged(function: Callable[..., Any]) -> Callable[..., Any]:
         return asyncio.run_coroutine_threadsafe(spawn(function, *args, **kwargs), loop).result()
 
     return call
+
+
+def is_cut() -> bool:
+    """Whether what runs is being ended from outside: its task is cancelled, or the program is stopped."""
+    error = sys.exception()
+    return error is not None and not isinstance(error, Exception)

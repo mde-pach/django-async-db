@@ -437,6 +437,8 @@ async def test_queries_wait_together() -> None:
 
     def waiting() -> int:
         with connection.cursor() as cursor:
+            if ENGINE == "mysql":
+                cursor.execute("select sleep(0.2)")  # it shows the same answer to who asks again within 0.1 s
             cursor.execute(WAITING)
             return int(cursor.fetchone()[0])
 
@@ -520,8 +522,14 @@ async def test_async_to_sync_from_bridged_code() -> None:
 async def test_async_to_sync_with_its_own_loop() -> None:
     """It is in another thread, so out of the transaction."""
 
+    async def apart() -> list[str]:
+        try:
+            return await names()
+        finally:
+            await sync_to_async(lambda: connection.close())()  # that of the thread, which nobody uses later
+
     def read() -> tuple[list[str], list[str]]:
-        return async_to_sync(names)(), async_to_sync(names, force_new_loop=True)()
+        return async_to_sync(names)(), async_to_sync(apart, force_new_loop=True)()
 
     await Group.objects.acreate(name="a")
     async with atomic():

@@ -21,7 +21,6 @@ What it changes, with async drivers only:
 """
 
 import asyncio
-import sys
 import threading
 from collections import deque
 from collections.abc import Callable
@@ -37,7 +36,7 @@ from django.db import connections
 from django.db.utils import load_backend
 
 from . import blocking
-from .bridge import is_bridged, spawn, task_loop, wait
+from .bridge import is_bridged, is_cut, spawn, task_loop, wait
 
 P = ParamSpec("P")
 T = TypeVar("T")
@@ -64,11 +63,11 @@ class Scope:
     def release(self) -> None:
         """Give the connections back, from bridged code."""
         self.is_open = False
-        is_cut = isinstance(sys.exception(), asyncio.CancelledError)
+        cut = is_cut()
         used: list[Any] = list(vars(self.store).values())
         for connection in used:
-            connection.is_broken |= is_cut
-            if not connection.is_streaming:
+            connection.is_broken |= cut
+            if cut or connection.stream is None or not connection.stream.is_held:
                 connection.close()
         if all(connection.is_reusable for connection in used):
             _idle_stores().append(self.store)

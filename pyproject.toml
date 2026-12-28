@@ -53,6 +53,7 @@ dev = [
     "django-async-db[asyncpg,mysql]",
     "django-stubs>=5.2",
     "httpx>=0.28",
+    "hypothesis>=6.150",
     "mkdocs-material>=9.6",
     "mypy>=2.5",
     "pytest>=9",
