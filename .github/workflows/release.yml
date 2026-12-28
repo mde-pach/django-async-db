@@ -1,0 +1,49 @@
+# Push a v* tag on a commit whose CI passed: it builds once, publishes to PyPI with trusted
+# publishing (no token), creates the GitHub release with the same files, and puts the docs at /.
+# The PyPI upload has to be in this file: PyPI trusts only the repository's own workflow. The other
+# parts call central workflows, pinned to a commit Dependabot moves.
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: mde-pach/kixit/.github/workflows/python-build.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: read}
+
+  # the tagged commit passed CI, the tag matches the version, the release notes
+  prepare:
+    needs: build
+    uses: mde-pach/kixit/.github/workflows/python-release.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: read, checks: read}
+    with:
+      version: ${{ needs.build.outputs.version }}
+
+  publish:
+    needs: [build, prepare]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/django-async-db/${{ needs.build.outputs.version }}/
+    permissions: {id-token: write}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: dist, path: dist}
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github-release:
+    needs: publish
+    uses: mde-pach/kixit/.github/workflows/python-released.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: write}
+
+  docs:
+    needs: publish
+    uses: mde-pach/kixit/.github/workflows/python-docs.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    permissions: {contents: write, actions: read, pull-requests: write}
