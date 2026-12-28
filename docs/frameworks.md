@@ -2,7 +2,7 @@
 
 django-async-db works at the level of the database, so a framework built on Django needs no integration: install the
 package, change the `ENGINE`, and its async endpoints use the async driver. This page shows the setup with
-[Django Ninja](#django-ninja), [Django REST framework](#django-rest-framework) and [nanodjango](#nanodjango).
+[Django Ninja](#django-ninja), [adrf](#adrf) and [nanodjango](#nanodjango).
 
 The examples use these models:
 
@@ -69,13 +69,10 @@ Two things to know, which come from Django and are the same without this package
   queryset: it reads each page with async code.
 - Load the relations that the schema reads, with `select_related` or `prefetch_related`.
 
-## Django REST framework
+## adrf
 
-Django REST framework is synchronous: its views, serializers and permissions do not support `async def`. They work with
-this package and do not change, but they use Django's synchronous driver, so there is nothing to gain for them.
-
-For async views, add [adrf](https://github.com/em1208/adrf), which provides async versions of the views, viewsets and
-serializers:
+[adrf](https://github.com/em1208/adrf) adds async views, viewsets and serializers to Django REST framework, which is
+synchronous on its own:
 
 ```console
 pip install adrf
@@ -120,6 +117,8 @@ from .api import BookList
 
 urlpatterns = [path("api/books", BookList.as_view())]
 ```
+
+The synchronous views of Django REST framework work too, in the same project. They keep using Django's synchronous driver.
 
 ## nanodjango
 

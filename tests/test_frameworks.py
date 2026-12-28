@@ -143,7 +143,7 @@ def add(asking: httpx.Client, section: str, title: str, author: str) -> httpx.Re
     return asking.post("/api/books", json=book)
 
 
-@pytest.mark.parametrize("section", ["Django Ninja", "Django REST framework", "nanodjango"])
+@pytest.mark.parametrize("section", ["Django Ninja", "adrf", "nanodjango"])
 def test_the_page(tmp_path: Path, section: str, database: dict[str, Any]) -> None:
     with client(tmp_path, project(tmp_path, section, database)) as asking:
         assert asking.get("/api/books").json() == []
@@ -161,7 +161,7 @@ def test_the_page(tmp_path: Path, section: str, database: dict[str, Any]) -> Non
 
 def test_the_views_of_rest_framework_itself(tmp_path: Path, database: dict[str, Any]) -> None:
     """Sync ones, as the page says: they work, in a thread."""
-    command = project(tmp_path, "Django REST framework", database)
+    command = project(tmp_path, "adrf", database)
     (tmp_path / "shop/urls.py").write_text("""
 from django.urls import include, path
 from rest_framework import routers, serializers, viewsets
