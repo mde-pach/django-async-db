@@ -64,7 +64,27 @@ gives the task a connection of its own until the end of the block. Savepoints, `
 | A sync function that `run_sync` calls | `transaction.atomic`, as before |
 | `async with`, or on an `async def` | `django_async_db.atomic` |
 
-`run_sync` calls sync code that uses the ORM, without a thread:
+Serve the project with an ASGI server, such as uvicorn. There is a complete project in
+[example](https://github.com/mde-pach/django-async-db/tree/main/example).
+
+## Sync code called from async code
+
+Most projects do not need this section: sync views do not change, and async code has `aget`, `acreate`, `async for`...
+
+An async server answers all its requests in one thread. Each `await` tells it to serve the others meanwhile. A function
+made with `def` cannot do that: during its queries, all the requests would wait. So Django refuses this:
+
+```python notest
+def compute_total(order):  # yours, or that of a library
+    return sum(line.price for line in order.lines.all())
+
+
+async def show_total(request):
+    order = await Order.objects.aget(id=1)
+    total = compute_total(order)  # SynchronousOnlyOperation
+```
+
+The best is a function made with `async def`. When you cannot rewrite it, `run_sync` calls it as it is:
 
 ```python notest
 from django_async_db import run_sync
@@ -72,8 +92,9 @@ from django_async_db import run_sync
 total = await run_sync(compute_total, order)
 ```
 
-Serve the project with an ASGI server, such as uvicorn. There is a complete project in
-[example](https://github.com/mde-pach/django-async-db/tree/main/example).
+It is paused at each query, and the other requests go on. Django's way is `sync_to_async`, which gives the function to
+another thread. Keep that one for what waits for something else than the database, such as an HTTP call or a file, and
+for long calculations: `run_sync` would stop the other requests meanwhile.
 
 ## What it does not do
 
