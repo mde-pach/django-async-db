@@ -631,7 +631,7 @@ requires-dist = [
     { name = "django", specifier = ">=5.2,<6.2" },
     { name = "psycopg", extras = ["binary", "pool"], marker = "extra == 'asyncpg'", specifier = ">=3.3.1,<3.4" },
     { name = "psycopg", extras = ["binary", "pool"], marker = "extra == 'psycopg'", specifier = ">=3.2" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1,<2.2" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.7,<2.2" },
 ]
 provides-extras = ["asyncpg", "mysql", "psycopg"]
 

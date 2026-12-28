@@ -32,7 +32,7 @@ jobs:
     permissions: {contents: read, actions: read, pull-requests: write}
     with:
       pythons: ${{ inputs.pythons }}
-      services: '{"postgresql": {"image": "postgres:17", "ports": ["5432:5432"], "env": {"POSTGRES_HOST_AUTH_METHOD": "trust"}, "options": "--health-cmd ''pg_isready -U postgres'' --health-interval 2s --health-retries 30"}, "mysql": {"image": "mysql:8.4", "ports": ["3306:3306"], "env": {"MYSQL_ALLOW_EMPTY_PASSWORD": "yes"}, "options": "--health-cmd ''mysqladmin ping -h 127.0.0.1'' --health-interval 2s --health-retries 60"}}'
+      services: '{"postgresql": {"image": "postgres:17", "ports": ["5432:5432"], "env": {"POSTGRES_HOST_AUTH_METHOD": "trust"}, "options": ["--health-cmd", "pg_isready -U postgres", "--health-interval", "2s", "--health-retries", "30"]}, "mysql": {"image": "mysql:8.4", "ports": ["3306:3306"], "env": {"MYSQL_ALLOW_EMPTY_PASSWORD": "yes"}, "options": ["--health-cmd", "mysqladmin ping -h 127.0.0.1", "--health-interval", "2s", "--health-retries", "60"]}}'
       # Services start on Linux runners only; macOS and Windows run the same pytest without them.
       # Making the tests that need them cope is up to you, e.g. a skipif mark on the fixtures
       # that reach them (pytest-fixturised-marker).
