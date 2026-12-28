@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://mde-pach.github.io/django-async-db/</loc>
+      </url>
+      <url>
+        <loc>https://mde-pach.github.io/django-async-db/connections/</loc>
+      </url>
+      <url>
+        <loc>https://mde-pach.github.io/django-async-db/guide/</loc>
+      </url>
+      <url>
+        <loc>https://mde-pach.github.io/django-async-db/how-it-works/</loc>
+      </url>
+      <url>
+        <loc>https://mde-pach.github.io/django-async-db/reference/</loc>
+      </url>
+</urlset>
