@@ -33,7 +33,9 @@ async def run(folder: Path, modules: list[str]) -> None:
         setup(set_prefix)
         install()
         for alias in connections:
-            features = connections[alias].features
+            used: Any = connections[alias]
+            assert used.is_async
+            features = used.features
             features.django_test_expected_failures = FAILURES[os.environ["DRIVER"]]
             features.django_test_skips = {**features.django_test_skips, **SKIPS}
 
