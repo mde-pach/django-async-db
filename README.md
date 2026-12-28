@@ -33,7 +33,7 @@ ORM: models, migrations, querysets, the admin and synchronous views work as befo
 ## Requirements
 
 - Python 3.11 or later
-- Django 5.2 to 6.1: [every release](https://github.com/mde-pach/django-async-db/tree/main/tests/versions) in this range is tested, patch releases included
+- Django 5.2 to 6.1
 - PostgreSQL, MySQL or MariaDB
 - An ASGI server, such as Uvicorn, Hypercorn or Daphne
 
@@ -49,7 +49,7 @@ pip install "django-async-db[mysql]"     # MySQL and MariaDB, with aiomysql
 
 Add the app and change the database engine in your settings:
 
-```python notest
+```py
 INSTALLED_APPS = [
     "django_async_db",
     # ...
@@ -68,7 +68,7 @@ DATABASES = {
 
 Write async views with Django's own ORM methods:
 
-```python notest
+```py
 from django.http import JsonResponse
 
 from .models import Book
@@ -83,7 +83,7 @@ async def book_list(request):
 
 Use `atomic` from this package in async code. It accepts the same arguments as Django's:
 
-```python notest
+```py
 from django_async_db import atomic
 
 
@@ -100,7 +100,7 @@ In synchronous code, keep using `django.db.transaction.atomic`.
 Django does not allow a synchronous function to run queries directly from async code. If you cannot rewrite the function
 with the async API, call it with `run_sync()`:
 
-```python notest
+```py
 from django_async_db import run_sync
 
 total = await run_sync(compute_total, order)

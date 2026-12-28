@@ -82,6 +82,10 @@ async def nothing_is_left(clean: None) -> AsyncIterator[None]:
 
     yield
     if pools := _pools.get(asyncio.get_running_loop()):
+        # An `async for` that was left: the loop closes its generator in a task, which drops the cursor, whose end is
+        # another task. Each takes a turn of the loop, and it is in `ending` after the third.
+        for _ in range(3):
+            await asyncio.sleep(0)
         await asyncio.gather(*pools.ending)
         assert not pools.streams
         assert [pool.checkedout() for _, pool in pools] == [0] * len(pools)

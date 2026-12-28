@@ -44,7 +44,7 @@ the versions are limited to those that the tests run with:
 
 | Library | Versions |
 | --- | --- |
-| Django | 5.2 to 6.1, every release |
+| Django | 5.2 to 6.1 |
 | asgiref | 3.14 and later 3.x |
 | SQLAlchemy | 2.1.7 and later 2.1.x |
 | asyncpg | 0.32 |

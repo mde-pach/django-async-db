@@ -131,6 +131,13 @@ async def test_a_reading_that_stops_early_gives_its_connection_back() -> None:
     assert await Group.objects.acount() == 60
 
 
+async def test_a_reading_that_stops_at_the_very_end() -> None:
+    """Nothing lets the event loop go afterwards: what the test leaves is what counts, see `nothing_is_left`."""
+    await fill(60)
+    async for _group in Group.objects.aiterator(chunk_size=20):
+        break
+
+
 async def test_no_thread_is_used_with_a_driver(receivers: Any) -> None:
     threads = []
 
