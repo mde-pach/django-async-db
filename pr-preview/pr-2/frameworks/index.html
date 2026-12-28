@@ -364,10 +364,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#django-rest-framework" class="md-nav__link">
+  <a href="#adrf" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Django REST framework
+        adrf
       </span>
     </span>
   </a>
@@ -523,10 +523,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#django-rest-framework" class="md-nav__link">
+  <a href="#adrf" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Django REST framework
+        adrf
       </span>
     </span>
   </a>
@@ -567,7 +567,7 @@
 <h1 id="using-it-with-other-frameworks">Using it with other frameworks</h1>
 <p>django-async-db works at the level of the database, so a framework built on Django needs no integration: install the
 package, change the <code>ENGINE</code>, and its async endpoints use the async driver. This page shows the setup with
-<a href="#django-ninja">Django Ninja</a>, <a href="#django-rest-framework">Django REST framework</a> and <a href="#nanodjango">nanodjango</a>.</p>
+<a href="#django-ninja">Django Ninja</a>, <a href="#adrf">adrf</a> and <a href="#nanodjango">nanodjango</a>.</p>
 <p>The examples use these models:</p>
 <div class="highlight"><span class="filename">shop/models.py</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
 
@@ -624,11 +624,9 @@ package, change the <code>ENGINE</code>, and its async endpoints use the async d
   queryset: it reads each page with async code.</li>
 <li>Load the relations that the schema reads, with <code>select_related</code> or <code>prefetch_related</code>.</li>
 </ul>
-<h2 id="django-rest-framework">Django REST framework</h2>
-<p>Django REST framework is synchronous: its views, serializers and permissions do not support <code>async def</code>. They work with
-this package and do not change, but they use Django's synchronous driver, so there is nothing to gain for them.</p>
-<p>For async views, add <a href="https://github.com/em1208/adrf">adrf</a>, which provides async versions of the views, viewsets and
-serializers:</p>
+<h2 id="adrf">adrf</h2>
+<p><a href="https://github.com/em1208/adrf">adrf</a> adds async views, viewsets and serializers to Django REST framework, which is
+synchronous on its own:</p>
 <div class="highlight"><pre><span></span><code><span class="go">pip install adrf</span>
 </code></pre></div>
 <div class="highlight"><span class="filename">shop/api.py</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">adrf.serializers</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelSerializer</span>
@@ -667,6 +665,7 @@ serializers:</p>
 
 <span class="n">urlpatterns</span> <span class="o">=</span> <span class="p">[</span><span class="n">path</span><span class="p">(</span><span class="s2">"api/books"</span><span class="p">,</span> <span class="n">BookList</span><span class="o">.</span><span class="n">as_view</span><span class="p">())]</span>
 </code></pre></div>
+<p>The synchronous views of Django REST framework work too, in the same project. They keep using Django's synchronous driver.</p>
 <h2 id="nanodjango">nanodjango</h2>
 <p>A nanodjango app takes its settings as arguments. Give it the app and the database:</p>
 <div class="highlight"><span class="filename">shop.py</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
