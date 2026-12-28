@@ -20,6 +20,6 @@ def test_the_dependency_allows_those_of_the_classifiers() -> None:
 
 
 def test_the_readme_has_them() -> None:
-    readme = (ROOT / "README.md").read_text()
+    readme, docs = [(ROOT / name).read_text() for name in ("README.md", "docs/index.md")]
     assert f"badge/django-{TOLD[0]}%20to%20{TOLD[-1]}-" in readme
-    assert f"Django {', '.join(TOLD[:-1])} or {TOLD[-1]}" in readme
+    assert all(f"- Django {TOLD[0]} to {TOLD[-1]}:" in text for text in (readme, docs))

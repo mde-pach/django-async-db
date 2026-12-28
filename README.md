@@ -33,7 +33,7 @@ ORM: models, migrations, querysets, the admin and synchronous views work as befo
 ## Requirements
 
 - Python 3.11 or later
-- Django 5.2, 6.0 or 6.1
+- Django 5.2 to 6.1: [every release](https://github.com/mde-pach/django-async-db/tree/main/tests/versions) in this range is tested, patch releases included
 - PostgreSQL, MySQL or MariaDB
 - An ASGI server, such as Uvicorn, Hypercorn or Daphne
 
