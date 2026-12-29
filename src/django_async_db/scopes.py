@@ -23,7 +23,7 @@ What it changes, with async drivers only:
 import asyncio
 import threading
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from contextvars import ContextVar, copy_context
 from functools import cache, partial
 from types import SimpleNamespace
@@ -71,6 +71,14 @@ class Scope:
                 connection.close()
         if all(connection.is_reusable for connection in used):
             _idle_stores().append(self.store)
+
+    def let_go(self) -> bool:
+        """Give back the connections that have no transaction, from bridged code. Whether one has."""
+        used: list[Any] = list(vars(self.store).values())
+        for connection in used:
+            if not connection.in_atomic_block:
+                connection.close()
+        return any(connection.in_atomic_block for connection in used)
 
 
 _local = threading.local()
@@ -147,7 +155,7 @@ def _has_driver(engine: str) -> bool:
     return engine == "django.db.backends.dummy" or getattr(load_backend(engine).DatabaseWrapper, "has_driver", False)
 
 
-def _has_drivers() -> bool:
+def has_drivers() -> bool:
     # a cursor of one's own is made for sync connections
     return all(
         _has_driver(options["ENGINE"]) and "cursor_factory" not in options["OPTIONS"]
@@ -165,7 +173,7 @@ def on_threads() -> bool:
     scope = open_scope()
     if scope:
         return scope.on_threads
-    if not _has_drivers() or asyncio.get_running_loop() in AsyncToSync.loop_thread_executors:
+    if not has_drivers() or asyncio.get_running_loop() in AsyncToSync.loop_thread_executors:
         return True
     return in_sync_transaction()
 
@@ -222,11 +230,43 @@ async def run_sync(function: Callable[P, T], *args: P.args, **kwargs: P.kwargs) 
         current.reset(tokens[0])
 
 
+async def outside(call: Callable[[], Coroutine[Any, Any, T]], is_in_transaction: bool) -> T:
+    """
+    What bridged code waits for, when that is a part of the project of its own: the view, for a middleware.
+
+    It has its own connections. But within a transaction it is a part of it, as a task started there is.
+    """
+    scope = open_scope()
+    held = _held.set(None)
+    try:
+        if scope is None:
+            return await call()
+        if not is_in_transaction:
+            outer = current.set(None)
+            try:
+                return await call()
+            finally:
+                current.reset(outer)
+        was_locked = scope.lock.locked()
+        if was_locked:
+            scope.lock.release()
+        scope.depth += 1  # an `atomic` of the view does not end the one around it
+        try:
+            return await call()
+        finally:
+            scope.depth -= 1
+            if was_locked:
+                await scope.lock.acquire()
+    finally:
+        _held.reset(held)
+
+
 def _sync_to_async(function: Any = None, **options: Any) -> Any:
     """
-    What Django's ORM calls in place of `asgiref.sync.sync_to_async`.
+    What Django calls in place of `asgiref.sync.sync_to_async`, where that is for the database: in its ORM, and for the
+    receivers of signals, which `save()` calls on the event loop too.
 
-    Django never gives it options there. All it calls uses the database, so `thread_sensitive` is always meant.
+    Django never gives it options there: `thread_sensitive` is always meant.
     """
 
     async def call(*args: Any, **kwargs: Any) -> Any:
@@ -244,23 +284,25 @@ def install() -> None:
     is not changed.
     """
     from django.contrib.sessions.backends import db as sessions
+    from django.core import paginator
     from django.db.models import base, query
     from django.db.models.fields import related_descriptors
+    from django.dispatch import dispatcher
     from django.utils import asyncio as guard
 
-    from . import requests
+    from . import middleware, requests, threadlocals
     from .wrapper import Bridged
 
     if isinstance(_django._connections, Stores):
         return
     _django._connections = Stores(_django._connections)
     blocking.configure()
-    for alias in connections if _has_drivers() else ():
+    for alias in connections if has_drivers() else ():
         used = connections.create_connection(alias)
         if isinstance(used, Bridged):
             used.load_driver()  # now: the first request would be stopped meanwhile
 
-    modules: list[Any] = [base, query, related_descriptors, sessions]
+    modules: list[Any] = [base, query, related_descriptors, sessions, dispatcher, paginator]
     if apps.is_installed("django.contrib.contenttypes"):
         from django.contrib.contenttypes import fields
 
@@ -268,6 +310,8 @@ def install() -> None:
     for module in modules:
         module.sync_to_async = _sync_to_async
     requests.install()
+    middleware.install()
+    threadlocals.install()
 
     running_loop = asyncio.get_running_loop
 
@@ -296,7 +340,8 @@ def install() -> None:
         loop.
         """
         if not is_bridged():
-            return call(self, *args, **kwargs)
+            with threadlocals.shared():
+                return call(self, *args, **kwargs)
         if not self.force_new_loop:
             return wait(self.awaitable(*args, **kwargs))
 

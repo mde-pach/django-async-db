@@ -1,6 +1,7 @@
 """One Django project with a database for each async driver, so that a version of Django is tested in seconds."""
 
 import os
+import threading
 from collections.abc import Iterator
 from typing import Any
 
@@ -52,3 +53,17 @@ def databases() -> Iterator[None]:
     connections.close_all()
     for driver, name in names.items():
         connections[driver].creation.destroy_test_db(name, verbosity=0)
+
+
+@pytest.fixture
+def made(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The threads that start meanwhile."""
+    names: list[str] = []
+    start = threading.Thread.start
+
+    def told(self: threading.Thread) -> None:
+        names.append(self.name)
+        start(self)
+
+    monkeypatch.setattr(threading.Thread, "start", told)
+    return names

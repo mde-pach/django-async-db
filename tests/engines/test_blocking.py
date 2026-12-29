@@ -14,9 +14,9 @@ from django.db.models.signals import post_save
 
 from django_async_db import blocking, run_sync
 from django_async_db.bridge import wait as wait_for
-from django_async_db.scopes import _has_drivers
+from django_async_db.scopes import has_drivers
 
-if not _has_drivers():
+if not has_drivers():
     pytest.skip("nothing runs on the event loop", allow_module_level=True)
 
 pytestmark = pytest.mark.asyncio
