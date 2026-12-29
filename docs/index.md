@@ -88,8 +88,8 @@ Next: [transactions, concurrent queries and synchronous code](guide.md).
 ## Limitations
 
 - This is a new project, and it has not been used in production yet.
-- `save()` methods and signal receivers run on the event loop when they are called from async code. If they do slow work
-  other than queries, they delay other requests: see [code that blocks](guide.md#code-that-blocks).
+- `save()` methods, signal receivers and synchronous middleware run on the event loop when async code calls them. If they
+  do slow work other than queries, they delay other requests: see [code that blocks](guide.md#code-that-blocks).
 - SQLite and Oracle have no async driver here. If one of your databases uses them, all async queries go through threads,
   as in standard Django.
 - The package relies on internals of Django and SQLAlchemy. Only tested versions are allowed, so a new feature release

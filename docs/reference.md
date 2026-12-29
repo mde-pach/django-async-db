@@ -9,6 +9,7 @@
 | `DATABASES[...]["OPTIONS"]["pool"]` | | the size of [the pool](connections.md#the-pool) |
 | `DATABASES[...]["OPTIONS"]["driver"]` | see [asyncpg or psycopg](connections.md#asyncpg-or-psycopg) | `"asyncpg"` or `"psycopg"`, for PostgreSQL |
 | `ASYNC_DB_BLOCKING_LIMIT` | `0.1` with `DEBUG`, `None` without | seconds that sync code may [block the event loop](guide.md#code-that-blocks) before a warning; `None` turns it off |
+| `ASYNC_DB_MIDDLEWARE_IN_THREADS` | `[]` | paths of synchronous [middleware](guide.md#middleware) to keep in a thread |
 
 ## For a project
 

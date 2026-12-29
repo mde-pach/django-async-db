@@ -119,11 +119,18 @@ each.
 The [example project](https://github.com/mde-pach/django-async-db/tree/main/example) shows all of this in a small
 application.
 
+## Performance
+
+With Django's default middleware and one processor core, a view that waits 50 ms for the database answers 1,777 requests
+per second with asyncpg, and 1,012 with Django's own engine and its connection pool. Django's sync views are still faster
+for short queries. The [benchmarks](https://mde-pach.github.io/django-async-db/benchmarks/) have the graphs, the method
+and the cases where this package does not help.
+
 ## Limitations
 
 - This is a new project, and it has not been used in production yet.
-- `save()` methods and signal receivers run on the event loop when they are called from async code. If they do slow work
-  other than queries, they delay other requests.
+- `save()` methods, signal receivers and synchronous middleware run on the event loop when async code calls them. If
+  they do slow work other than queries, they delay other requests.
 - SQLite and Oracle have no async driver here. If one of your databases uses them, all async queries go through threads,
   as in standard Django.
 - The package relies on internals of Django and SQLAlchemy. Only tested versions are allowed, so a new feature release

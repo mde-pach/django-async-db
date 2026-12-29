@@ -9,7 +9,8 @@ nav = [
   { "Frameworks" = "frameworks.md" },
   { "Connections and drivers" = "connections.md" },
   { "Reference" = "reference.md" },
-  { "How it works" = "how-it-works.md" },
+  { "Why and how it is built" = "how-it-works.md" },
+  { "Benchmarks" = "benchmarks.md" },
 ]
 
 [project.theme]

@@ -132,6 +132,39 @@ function and the line that called it, not the one that blocks.
 
 It does not see what your `async def` functions do outside of the ORM: the debug mode of asyncio does.
 
+## Middleware
+
+By default, Django gives a thread to each async request that goes through synchronous middleware, which most middleware
+is, including its own. With this package it runs on the event loop, and its queries use the async driver. You have
+nothing to change: this is so for Django's middleware, that of your libraries and yours.
+
+A middleware that is slow for another reason than a query blocks the event loop, for all requests. The
+[warning](#code-that-blocks) above finds it in development. For example:
+
+```py
+import requests
+
+
+def check_token(get_response):
+    def middleware(request):
+        requests.get("https://auth.example.com/check")  # blocks the event loop
+        return get_response(request)
+
+    return middleware
+```
+
+Write it as [asynchronous middleware](https://docs.djangoproject.com/en/stable/topics/http/middleware/#async-middleware),
+with an async client. If it belongs to a library, you can keep it in a thread, as in Django:
+
+```py
+ASYNC_DB_MIDDLEWARE_IN_THREADS = ["some_library.middleware.CheckToken"]
+```
+
+What a middleware keeps for a request in a `threading.local`, such as the current user, stays separate for each request.
+For new code, a `ContextVar` is the better choice: it is also visible in async views.
+
+Synchronous views still run in a thread.
+
 ## Tests
 
 Django's `TestCase` opens a transaction with the sync driver before each test. The async code of the test joins it, so it

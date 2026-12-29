@@ -1,0 +1,35 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 482' width='760' height='482' font-family='system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif' role='img'>
+<title>MySQL</title>
+<rect width='760' height='482' rx='8' fill='#ffffff'/>
+<text x='24.0' y='32.0' fill='#191919' font-size='17' text-anchor='start' font-weight='600'>MySQL</text>
+<text x='24.0' y='52.0' fill='#666666' font-size='13' text-anchor='start' font-weight='400'>The most requests per second, one processor core. Higher is better.</text>
+<rect x='24.0' y='69' width='10' height='10' rx='3' fill='#257de0'/>
+<text x='40.0' y='78.0' fill='#666666' font-size='12' text-anchor='start' font-weight='400'>django-async-db, MySQL</text>
+<rect x='203.2' y='69' width='10' height='10' rx='3' fill='#f2a600'/>
+<text x='219.2' y='78.0' fill='#666666' font-size='12' text-anchor='start' font-weight='400'>Django, MySQL</text>
+<text x='24.0' y='126.0' fill='#191919' font-size='13' text-anchor='start' font-weight='600'>Read one row</text>
+<path d='M24,136.0 h582.1 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-582.1 z' fill='#257de0'/>
+<text x='618.1' y='148.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>2,283 /s</text>
+<path d='M24,154.0 h222.1 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-222.1 z' fill='#f2a600'/>
+<text x='258.1' y='166.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>881 /s</text>
+<text x='24.0' y='198.0' fill='#191919' font-size='13' text-anchor='start' font-weight='600'>List 100 rows</text>
+<path d='M24,208.0 h182.0 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-182.0 z' fill='#257de0'/>
+<text x='218.0' y='220.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>724 /s</text>
+<path d='M24,226.0 h139.8 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-139.8 z' fill='#f2a600'/>
+<text x='175.8' y='238.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>560 /s</text>
+<text x='24.0' y='270.0' fill='#191919' font-size='13' text-anchor='start' font-weight='600'>Write in a transaction</text>
+<path d='M24,280.0 h363.4 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-363.4 z' fill='#257de0'/>
+<text x='399.4' y='292.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>1,431 /s</text>
+<path d='M24,298.0 h136.0 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-136.0 z' fill='#f2a600'/>
+<text x='172.0' y='310.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>545 /s</text>
+<text x='24.0' y='342.0' fill='#191919' font-size='13' text-anchor='start' font-weight='600'>One query of 50 ms</text>
+<path d='M24,352.0 h622.0 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-622.0 z' fill='#257de0'/>
+<text x='658.0' y='364.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>2,438 /s</text>
+<path d='M24,370.0 h148.6 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-148.6 z' fill='#f2a600'/>
+<text x='184.6' y='382.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>594 /s</text>
+<text x='24.0' y='414.0' fill='#191919' font-size='13' text-anchor='start' font-weight='600'>Five queries of 10 ms</text>
+<path d='M24,424.0 h331.7 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-331.7 z' fill='#257de0'/>
+<text x='367.7' y='436.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>1,308 /s</text>
+<path d='M24,442.0 h123.0 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-123.0 z' fill='#f2a600'/>
+<text x='159.0' y='454.5' fill='#191919' font-size='12' text-anchor='start' font-weight='400'>495 /s</text>
+</svg>
