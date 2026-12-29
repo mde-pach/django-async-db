@@ -67,12 +67,12 @@ class Bridged(BaseDatabaseWrapper):
     def is_reusable(self) -> bool:
         return self.connection is None and not self.in_atomic_block and not self.closed_in_transaction
 
-    def _make_pool(self) -> Pool:
-        given = self.settings_dict["OPTIONS"].get("pool")
+    def _make_pool(self, settings: dict[str, Any]) -> Pool:
+        given = settings["OPTIONS"].get("pool")
         options = given if isinstance(given, dict) else {}
         dialect = self._dialect()
         # another than `self`, which the pool would keep with its connection, even if nobody closed it
-        maker = type(self)(self.settings_dict, self.alias)
+        maker = type(self)(settings, self.alias)
         return Pool(
             lambda: maker._connect(dialect),
             dialect=dialect,
@@ -80,7 +80,7 @@ class Bridged(BaseDatabaseWrapper):
             max_overflow=0,
             timeout=options.get("timeout", 30),
             recycle=options.get("max_lifetime", 3600),
-            pre_ping=self.settings_dict["CONN_HEALTH_CHECKS"],
+            pre_ping=settings["CONN_HEALTH_CHECKS"],
             use_lifo=True,
             reset_on_return=None,  # see _close
         )

@@ -2,9 +2,10 @@
 
 ## Transactions
 
-`atomic` is Django's `transaction.atomic`, which also works with `async with`, and on an `async def`:
+Django's `transaction.atomic` only works in synchronous code. `atomic` is a subclass of it that also works with
+`async with`, and as a decorator on an `async def`:
 
-```{.python notest}
+```py
 from django_async_db import atomic
 
 
@@ -27,7 +28,7 @@ async def add_two():
 
 Outside of a transaction, each query has its own connection, so those of `asyncio.gather` run at the same time:
 
-```{.python notest}
+```py
 authors, books = await asyncio.gather(Author.objects.acount(), Book.objects.acount())
 ```
 
@@ -48,18 +49,36 @@ A task can be cancelled at any moment: a client that leaves, `asyncio.timeout`, 
 is then rolled back, and its connection is closed instead of going back to the pool, as it may be in the middle of a
 query. If the task is cancelled while the server commits, the transaction may be written or not, but never in part.
 
-## Sync code that uses the ORM
+## Synchronous code that uses the ORM
 
-`run_sync` calls sync code from an async view, without a thread:
+An ASGI server handles many requests in one thread, and each `await` lets it serve another one. A function defined with
+`def` cannot do this, so Django raises `SynchronousOnlyOperation` when one runs a query from async code:
 
-```{.python notest}
+```py
+def compute_total(order):
+    return sum(line.price for line in order.lines.all())
+
+
+async def show_total(request):
+    order = await Order.objects.aget(id=1)
+    total = compute_total(order)  # SynchronousOnlyOperation
+```
+
+The best solution is to write the function with `async def` and the async API. When you cannot, for example because it
+belongs to a library, there are two ways to call it:
+
+| | Where the function runs | Use it for |
+| --- | --- | --- |
+| `await run_sync(compute_total, order)` | on the event loop, paused at each query | functions that mostly run queries |
+| `await sync_to_async(compute_total)(order)` | in a worker thread | HTTP calls, files, heavy computation |
+
+```py
 from django_async_db import run_sync
 
 total = await run_sync(compute_total, order)
 ```
 
-Use it for code that mostly asks the database. For anything else that takes time, use `sync_to_async`. Within `atomic`,
-both are part of the transaction.
+Inside `atomic`, the queries of both are part of the transaction.
 
 ## Code that blocks
 
@@ -71,7 +90,7 @@ This is true of a function called with `run_sync`, and also of your own code tha
 
 In development, a warning tells you. This view:
 
-```{.python notest title="views.py" linenums="47"}
+```py title="views.py" linenums="47"
 def _slow():
     time.sleep(0.3)  # stands for an HTTP call
     return Book.objects.count()
@@ -93,7 +112,7 @@ takes a thread.
 
 To fix it, give the slow code a thread:
 
-```{.python notest}
+```py
 from asgiref.sync import sync_to_async
 
 books = await sync_to_async(_slow)()
@@ -102,7 +121,7 @@ await sync_to_async(book.save)()  # instead of `await book.asave()`
 
 The warning is on when `DEBUG` is, for 100 ms or more. The setting `ASYNC_DB_BLOCKING_LIMIT` changes this:
 
-```{.python notest title="settings.py"}
+```py title="settings.py"
 ASYNC_DB_BLOCKING_LIMIT = 0.5  # seconds, in production too
 ASYNC_DB_BLOCKING_LIMIT = None  # never
 ```
@@ -112,6 +131,39 @@ times within the limit, to find the line that blocks. Without `DEBUG` there is n
 function and the line that called it, not the one that blocks.
 
 It does not see what your `async def` functions do outside of the ORM: the debug mode of asyncio does.
+
+## Middleware
+
+By default, Django gives a thread to each async request that goes through synchronous middleware, which most middleware
+is, including its own. With this package it runs on the event loop, and its queries use the async driver. You have
+nothing to change: this is so for Django's middleware, that of your libraries and yours.
+
+A middleware that is slow for another reason than a query blocks the event loop, for all requests. The
+[warning](#code-that-blocks) above finds it in development. For example:
+
+```py
+import requests
+
+
+def check_token(get_response):
+    def middleware(request):
+        requests.get("https://auth.example.com/check")  # blocks the event loop
+        return get_response(request)
+
+    return middleware
+```
+
+Write it as [asynchronous middleware](https://docs.djangoproject.com/en/stable/topics/http/middleware/#async-middleware),
+with an async client. If it belongs to a library, you can keep it in a thread, as in Django:
+
+```py
+ASYNC_DB_MIDDLEWARE_IN_THREADS = ["some_library.middleware.CheckToken"]
+```
+
+What a middleware keeps for a request in a `threading.local`, such as the current user, stays separate for each request.
+For new code, a `ContextVar` is the better choice: it is also visible in async views.
+
+Synchronous views still run in a thread.
 
 ## Tests
 

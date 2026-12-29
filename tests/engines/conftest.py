@@ -81,6 +81,10 @@ async def nothing_is_left(clean: None) -> AsyncIterator[None]:
     from django_async_db.pools import _pools
 
     yield
+    # An `async for` that was left: the loop closes its generator in a task, which drops the cursor, whose end is another
+    # task with our drivers. Each takes a turn of the loop, and it is in `ending` after the third.
+    for _ in range(3):
+        await asyncio.sleep(0)
     if pools := _pools.get(asyncio.get_running_loop()):
         await asyncio.gather(*pools.ending)
         assert not pools.streams

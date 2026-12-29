@@ -436,6 +436,41 @@ async def test_copies_share_the_pool() -> None:
     assert pools and len(pools) == 1
 
 
+@pytest.mark.parametrize("change", ["name", "options"])
+async def test_a_copy_that_changes_has_a_pool_of_its_own(change: str) -> None:
+    """The pool that it had used stays that of the connections with the settings of before."""
+
+    def ask(used: Any) -> str:
+        with used.cursor() as cursor:
+            cursor.execute("select current_database()" if ENGINE == "postgresql" else "select database()")
+            return str(cursor.fetchone()[0])
+
+    def changed() -> str:
+        copied = connection.copy()
+        ask(copied)  # it makes the pool
+        copied.close()
+        if change == "name":
+            copied.settings_dict["NAME"] = other
+        else:
+            copied.settings_dict["OPTIONS"]["pool"]["max_size"] = 1
+        found = ask(copied)
+        copied.close()
+        return found
+
+    async def held() -> str:
+        async with atomic():  # each its own connection: the pool has to open some
+            found = await run_sync(ask, connection)
+            await asyncio.sleep(0.05)
+            return found
+
+    name, other = (connections[alias].settings_dict["NAME"] for alias in ("default", "other"))
+    await close_pools()
+    assert await run_sync(changed) == (other if change == "name" else name)
+    assert await asyncio.gather(*(held() for _ in range(3))) == [name] * 3
+    pools = pools_in_use()
+    assert pools and len(pools) == 2
+
+
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
 async def test_a_connection_that_nobody_closes() -> None:
     """A copy, as Django's documentation of threads tells to make: it is closed once it is collected."""

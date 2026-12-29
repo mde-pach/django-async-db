@@ -1,0 +1,64 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 380' width='760' height='380' font-family='system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif' role='img'>
+<title>A query that takes 50 ms</title>
+<rect width='760' height='380' rx='8' fill='#191919'/>
+<text x='24.0' y='32.0' fill='#efefef' font-size='17' text-anchor='start' font-weight='600'>A query that takes 50 ms</text>
+<text x='24.0' y='52.0' fill='#9c9c9c' font-size='13' text-anchor='start' font-weight='400'>Requests per second, one processor core, PostgreSQL, Django's default middleware. Higher is better.</text>
+<rect x='24.0' y='69' width='10' height='10' rx='3' fill='#338ced'/>
+<text x='40.0' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>django-async-db, asyncpg</text>
+<rect x='216.39999999999998' y='69' width='10' height='10' rx='3' fill='#e76624'/>
+<text x='232.4' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>Django, pool</text>
+<rect x='329.59999999999997' y='69' width='10' height='10' rx='3' fill='#00a888'/>
+<text x='345.6' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>django-async-db, psycopg</text>
+<rect x='522.0' y='69' width='10' height='10' rx='3' fill='#d28e05'/>
+<text x='538.0' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>Django</text>
+<rect x='595.6' y='69' width='10' height='10' rx='3' fill='#e24d8b'/>
+<text x='611.6' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>Django, sync views</text>
+<line x1='64' x2='736' y1='332.0' y2='332.0' stroke='#383838'/>
+<text x='56.0' y='336.0' fill='#9c9c9c' font-size='12' text-anchor='end' font-weight='400'>0</text>
+<line x1='64' x2='736' y1='285.6' y2='285.6' stroke='#383838'/>
+<text x='56.0' y='289.6' fill='#9c9c9c' font-size='12' text-anchor='end' font-weight='400'>500</text>
+<line x1='64' x2='736' y1='239.2' y2='239.2' stroke='#383838'/>
+<text x='56.0' y='243.2' fill='#9c9c9c' font-size='12' text-anchor='end' font-weight='400'>1,000</text>
+<line x1='64' x2='736' y1='192.8' y2='192.8' stroke='#383838'/>
+<text x='56.0' y='196.8' fill='#9c9c9c' font-size='12' text-anchor='end' font-weight='400'>1,500</text>
+<line x1='64' x2='736' y1='146.4' y2='146.4' stroke='#383838'/>
+<text x='56.0' y='150.4' fill='#9c9c9c' font-size='12' text-anchor='end' font-weight='400'>2,000</text>
+<line x1='64' x2='736' y1='100.0' y2='100.0' stroke='#383838'/>
+<text x='56.0' y='104.0' fill='#9c9c9c' font-size='12' text-anchor='end' font-weight='400'>2,500</text>
+<text x='64.0' y='352.0' fill='#9c9c9c' font-size='12' text-anchor='middle' font-weight='400'>10</text>
+<text x='232.0' y='352.0' fill='#9c9c9c' font-size='12' text-anchor='middle' font-weight='400'>50</text>
+<text x='400.0' y='352.0' fill='#9c9c9c' font-size='12' text-anchor='middle' font-weight='400'>100</text>
+<text x='568.0' y='352.0' fill='#9c9c9c' font-size='12' text-anchor='middle' font-weight='400'>250</text>
+<text x='736.0' y='352.0' fill='#9c9c9c' font-size='12' text-anchor='middle' font-weight='400'>500</text>
+<text x='400.0' y='372.0' fill='#9c9c9c' font-size='12' text-anchor='middle' font-weight='400'>clients at the same time</text>
+<polyline points='64.0,315.6 232.0,247.9 400.0,247.5 568.0,249.6 736.0,256.5' fill='none' stroke='#e24d8b' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='64.0' cy='315.6' r='4' fill='#e24d8b' stroke='#191919' stroke-width='2'/>
+<circle cx='232.0' cy='247.9' r='4' fill='#e24d8b' stroke='#191919' stroke-width='2'/>
+<circle cx='400.0' cy='247.5' r='4' fill='#e24d8b' stroke='#191919' stroke-width='2'/>
+<circle cx='568.0' cy='249.6' r='4' fill='#e24d8b' stroke='#191919' stroke-width='2'/>
+<circle cx='736.0' cy='256.5' r='4' fill='#e24d8b' stroke='#191919' stroke-width='2'/>
+<polyline points='64.0,317.3 232.0,283.4 400.0,290.1 568.0,293.8 736.0,299.2' fill='none' stroke='#d28e05' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='64.0' cy='317.3' r='4' fill='#d28e05' stroke='#191919' stroke-width='2'/>
+<circle cx='232.0' cy='283.4' r='4' fill='#d28e05' stroke='#191919' stroke-width='2'/>
+<circle cx='400.0' cy='290.1' r='4' fill='#d28e05' stroke='#191919' stroke-width='2'/>
+<circle cx='568.0' cy='293.8' r='4' fill='#d28e05' stroke='#191919' stroke-width='2'/>
+<circle cx='736.0' cy='299.2' r='4' fill='#d28e05' stroke='#191919' stroke-width='2'/>
+<polyline points='64.0,315.8 232.0,248.9 400.0,175.2 568.0,130.6 736.0,137.2' fill='none' stroke='#00a888' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='64.0' cy='315.8' r='4' fill='#00a888' stroke='#191919' stroke-width='2'/>
+<circle cx='232.0' cy='248.9' r='4' fill='#00a888' stroke='#191919' stroke-width='2'/>
+<circle cx='400.0' cy='175.2' r='4' fill='#00a888' stroke='#191919' stroke-width='2'/>
+<circle cx='568.0' cy='130.6' r='4' fill='#00a888' stroke='#191919' stroke-width='2'/>
+<circle cx='736.0' cy='137.2' r='4' fill='#00a888' stroke='#191919' stroke-width='2'/>
+<polyline points='64.0,316.2 232.0,261.4 400.0,238.1 568.0,249.9 736.0,256.8' fill='none' stroke='#e76624' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='64.0' cy='316.2' r='4' fill='#e76624' stroke='#191919' stroke-width='2'/>
+<circle cx='232.0' cy='261.4' r='4' fill='#e76624' stroke='#191919' stroke-width='2'/>
+<circle cx='400.0' cy='238.1' r='4' fill='#e76624' stroke='#191919' stroke-width='2'/>
+<circle cx='568.0' cy='249.9' r='4' fill='#e76624' stroke='#191919' stroke-width='2'/>
+<circle cx='736.0' cy='256.8' r='4' fill='#e76624' stroke='#191919' stroke-width='2'/>
+<polyline points='64.0,317.6 232.0,257.4 400.0,202.0 568.0,169.1 736.0,167.1' fill='none' stroke='#338ced' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='64.0' cy='317.6' r='4' fill='#338ced' stroke='#191919' stroke-width='2'/>
+<circle cx='232.0' cy='257.4' r='4' fill='#338ced' stroke='#191919' stroke-width='2'/>
+<circle cx='400.0' cy='202.0' r='4' fill='#338ced' stroke='#191919' stroke-width='2'/>
+<circle cx='568.0' cy='169.1' r='4' fill='#338ced' stroke='#191919' stroke-width='2'/>
+<circle cx='736.0' cy='167.1' r='4' fill='#338ced' stroke='#191919' stroke-width='2'/>
+</svg>

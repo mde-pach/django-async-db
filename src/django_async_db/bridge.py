@@ -21,7 +21,7 @@ from sqlalchemy.util.concurrency import await_ as wait
 from sqlalchemy.util.concurrency import greenlet_spawn
 from sqlalchemy.util.concurrency import in_greenlet as is_bridged
 
-from . import blocking
+from . import blocking, threadlocals
 
 __all__ = ["bridged", "is_bridged", "spawn", "task_loop", "wait"]
 
@@ -35,7 +35,7 @@ task_loop: ContextVar[asyncio.AbstractEventLoop | None] = ContextVar("task_loop"
 
 def spawn(function: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> Coroutine[Any, Any, T]:
     """Run sync code on the event loop, which its queries let go. All of it goes through here."""
-    running = _spawn(function, *args, **kwargs)
+    running = threadlocals.separate(_spawn(function, *args, **kwargs))
     return running if blocking.limit is None else blocking.measured(running, function, blocking.limit)
 
 

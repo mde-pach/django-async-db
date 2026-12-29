@@ -28,7 +28,7 @@ concurrency:
 jobs:
   # lint, types, tests on every Python × system; on a pull request, the comment as the run starts
   checks:
-    uses: mde-pach/kixit/.github/workflows/python-checks.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    uses: mde-pach/kixit/.github/workflows/python-checks.yml@359d9226e3e1740ae683d542f6cb8bc1b45274c7 # v0.2.2.dev42+g359d9226e
     permissions: {contents: read, actions: read, pull-requests: write}
     with:
       pythons: ${{ inputs.pythons }}
@@ -40,13 +40,13 @@ jobs:
 
   # sdist and wheel, checked and smoke-tested
   build:
-    uses: mde-pach/kixit/.github/workflows/python-build.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    uses: mde-pach/kixit/.github/workflows/python-build.yml@359d9226e3e1740ae683d542f6cb8bc1b45274c7 # v0.2.2.dev42+g359d9226e
     permissions: {contents: read}
 
-  # with mkdocs.yml: built on pull requests that change the docs and previewed, removed when they
+  # with zensical.toml: built on pull requests that change the docs and previewed, removed when they
   # close; the default branch's at /main/ on gh-pages. Without it, nothing runs.
   docs:
-    uses: mde-pach/kixit/.github/workflows/python-docs.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    uses: mde-pach/kixit/.github/workflows/python-docs.yml@359d9226e3e1740ae683d542f6cb8bc1b45274c7 # v0.2.2.dev42+g359d9226e
     permissions: {contents: write, actions: read, pull-requests: write}
 
   # each version of Django, and the oldest version that pyproject.toml allows of each library; the
@@ -99,6 +99,12 @@ jobs:
         if: matrix.versions == 'Django 6.1'
         run: uv run --no-sync ty check
 
+  # a few tests with every release of Django in the range, for the badge: see tests/versions
+  django-versions:
+    if: github.event.action != 'closed'
+    uses: ./.github/workflows/django-versions.yml
+    permissions: {contents: read}
+
   # Django's own tests, with each query on an async driver: see tests/django_suite/run.py
   django:
     name: Django's own tests, ${{ matrix.driver }}
@@ -144,8 +150,8 @@ jobs:
   # the check to require on the default branch: it fails when any job it waits for failed
   report:
     if: ${{ !cancelled() }}
-    needs: [checks, build, docs, versions, django]
-    uses: mde-pach/kixit/.github/workflows/python-report.yml@9246c9c56bd8d1c49bfd22c85314c47d04a6b595 # v0.2.2.dev40+g9246c9c56
+    needs: [checks, build, docs, versions, django-versions, django]
+    uses: mde-pach/kixit/.github/workflows/python-report.yml@359d9226e3e1740ae683d542f6cb8bc1b45274c7 # v0.2.2.dev42+g359d9226e
     permissions: {contents: read, actions: read, checks: read, pull-requests: write}
     with:
       needs: ${{ toJSON(needs) }}
