@@ -1,0 +1,26 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 212' width='760' height='212' font-family='system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif' role='img'>
+<title>Threads of the server</title>
+<rect width='760' height='212' rx='8' fill='#191919'/>
+<text x='24.0' y='32.0' fill='#efefef' font-size='17' text-anchor='start' font-weight='600'>Threads of the server</text>
+<text x='24.0' y='52.0' fill='#9c9c9c' font-size='13' text-anchor='start' font-weight='400'>The most at one moment, with up to 500 clients and a query of 50 ms.</text>
+<rect x='24.0' y='69' width='10' height='10' rx='3' fill='#338ced'/>
+<text x='40.0' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>django-async-db, asyncpg</text>
+<rect x='216.39999999999998' y='69' width='10' height='10' rx='3' fill='#e76624'/>
+<text x='232.4' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>Django, pool</text>
+<rect x='329.59999999999997' y='69' width='10' height='10' rx='3' fill='#00a888'/>
+<text x='345.6' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>django-async-db, psycopg</text>
+<rect x='522.0' y='69' width='10' height='10' rx='3' fill='#d28e05'/>
+<text x='538.0' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>Django</text>
+<rect x='595.6' y='69' width='10' height='10' rx='3' fill='#e24d8b'/>
+<text x='611.6' y='78.0' fill='#9c9c9c' font-size='12' text-anchor='start' font-weight='400'>Django, sync views</text>
+<path d='M24,100.0 h5.0 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-5.0 z' fill='#338ced'/>
+<text x='41.0' y='112.5' fill='#efefef' font-size='12' text-anchor='start' font-weight='400'>7 threads</text>
+<path d='M24,118.0 h622.0 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-622.0 z' fill='#e76624'/>
+<text x='658.0' y='130.5' fill='#efefef' font-size='12' text-anchor='start' font-weight='400'>490 threads</text>
+<path d='M24,136.0 h5.0 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-5.0 z' fill='#00a888'/>
+<text x='41.0' y='148.5' fill='#efefef' font-size='12' text-anchor='start' font-weight='400'>7 threads</text>
+<path d='M24,154.0 h407.8 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-407.8 z' fill='#d28e05'/>
+<text x='443.8' y='166.5' fill='#efefef' font-size='12' text-anchor='start' font-weight='400'>322 threads</text>
+<path d='M24,172.0 h71.5 a4.0,4.0 0 0 1 4.0,4.0 v8.0 a4.0,4.0 0 0 1 -4.0,4.0 h-71.5 z' fill='#e24d8b'/>
+<text x='107.5' y='184.5' fill='#efefef' font-size='12' text-anchor='start' font-weight='400'>59 threads</text>
+</svg>

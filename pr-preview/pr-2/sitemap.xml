@@ -4,6 +4,9 @@
         <loc>https://mde-pach.github.io/django-async-db/</loc>
       </url>
       <url>
+        <loc>https://mde-pach.github.io/django-async-db/benchmarks/</loc>
+      </url>
+      <url>
         <loc>https://mde-pach.github.io/django-async-db/connections/</loc>
       </url>
       <url>

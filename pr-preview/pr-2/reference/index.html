@@ -459,7 +459,33 @@
   <span class="md-ellipsis">
     
   
-  How it works
+  Why and how it is built
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Benchmarks
 
     
   </span>
@@ -599,6 +625,11 @@
 <td><code>ASYNC_DB_BLOCKING_LIMIT</code></td>
 <td><code>0.1</code> with <code>DEBUG</code>, <code>None</code> without</td>
 <td>seconds that sync code may <a href="../guide/#code-that-blocks">block the event loop</a> before a warning; <code>None</code> turns it off</td>
+</tr>
+<tr>
+<td><code>ASYNC_DB_MIDDLEWARE_IN_THREADS</code></td>
+<td><code>[]</code></td>
+<td>paths of synchronous <a href="../guide/#middleware">middleware</a> to keep in a thread</td>
 </tr>
 </tbody>
 </table>

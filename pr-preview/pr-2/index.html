@@ -479,7 +479,33 @@
   <span class="md-ellipsis">
     
   
-  How it works
+  Why and how it is built
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Benchmarks
 
     
   </span>
@@ -673,8 +699,8 @@ ORM: models, migrations, querysets, the admin and synchronous views work as befo
 <h2 id="limitations">Limitations</h2>
 <ul>
 <li>This is a new project, and it has not been used in production yet.</li>
-<li><code>save()</code> methods and signal receivers run on the event loop when they are called from async code. If they do slow work
-  other than queries, they delay other requests: see <a href="guide/#code-that-blocks">code that blocks</a>.</li>
+<li><code>save()</code> methods, signal receivers and synchronous middleware run on the event loop when async code calls them. If they
+  do slow work other than queries, they delay other requests: see <a href="guide/#code-that-blocks">code that blocks</a>.</li>
 <li>SQLite and Oracle have no async driver here. If one of your databases uses them, all async queries go through threads,
   as in standard Django.</li>
 <li>The package relies on internals of Django and SQLAlchemy. Only tested versions are allowed, so a new feature release

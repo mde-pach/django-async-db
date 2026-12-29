@@ -20,6 +20,8 @@
         <link rel="prev" href="../reference/">
       
       
+        <link rel="next" href="../benchmarks/">
+      
       
         
       
@@ -29,7 +31,7 @@
     
     
       
-        <title>How it works - django-async-db</title>
+        <title>Why and how it is built - django-async-db</title>
       
     
     
@@ -120,7 +122,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              How it works
+              Why and how it is built
             
           </span>
         </div>
@@ -386,7 +388,7 @@
   <span class="md-ellipsis">
     
   
-  How it works
+  Why and how it is built
 
     
   </span>
@@ -403,7 +405,7 @@
   <span class="md-ellipsis">
     
   
-  How it works
+  Why and how it is built
 
     
   </span>
@@ -429,10 +431,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#sync-code-that-waits" class="md-nav__link">
+  <a href="#the-problem" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Sync code that waits
+        The problem
       </span>
     </span>
   </a>
@@ -440,10 +442,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-is-replaced" class="md-nav__link">
+  <a href="#the-options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What is replaced
+        The options
       </span>
     </span>
   </a>
@@ -451,10 +453,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-warning" class="md-nav__link">
+  <a href="#how-synchronous-code-can-wait" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The warning
+        How synchronous code can wait
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connections-and-transactions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Connections and transactions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#middleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Middleware
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What it costs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-replaced-in-django" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What is replaced in Django
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-warning-about-blocking-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The warning about blocking code
       </span>
     </span>
   </a>
@@ -487,6 +544,32 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Benchmarks
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -532,10 +615,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#sync-code-that-waits" class="md-nav__link">
+  <a href="#the-problem" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Sync code that waits
+        The problem
       </span>
     </span>
   </a>
@@ -543,10 +626,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-is-replaced" class="md-nav__link">
+  <a href="#the-options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What is replaced
+        The options
       </span>
     </span>
   </a>
@@ -554,10 +637,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-warning" class="md-nav__link">
+  <a href="#how-synchronous-code-can-wait" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The warning
+        How synchronous code can wait
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connections-and-transactions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Connections and transactions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#middleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Middleware
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What it costs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-replaced-in-django" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What is replaced in Django
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-warning-about-blocking-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The warning about blocking code
       </span>
     </span>
   </a>
@@ -606,17 +744,82 @@
   
 
 
-<h1 id="how-it-works">How it works</h1>
-<h2 id="sync-code-that-waits">Sync code that waits</h2>
-<p>Django's ORM is sync code, and its async methods are thin: <code>aget</code> calls <code>get</code> in a thread. Python cannot <code>await</code> in a sync
-function, so <code>get</code> itself cannot use an async driver.</p>
-<p>A greenlet can. It is a function that can be paused anywhere, even deep in sync code. Here <code>aget</code> runs <code>get</code> in a
-greenlet, on the event loop. When <code>get</code> reaches the database, the greenlet is paused, and the event loop waits for the
-async driver while it serves other requests. The answer then resumes <code>get</code> where it was. SQLAlchemy does this for its own
-ORM: the greenlets, the pool and some adapters for the drivers are its own, which is why it is a dependency.</p>
-<p>So the ORM is Django's: it compiles the queries, makes the objects, sends the signals and handles the transactions.</p>
-<h2 id="what-is-replaced">What is replaced</h2>
-<p>In Django and asgiref, once the app is installed:</p>
+<h1 id="why-and-how-it-is-built">Why and how it is built</h1>
+<h2 id="the-problem">The problem</h2>
+<p>Django has supported async views since version 3.1, and its ORM has had async methods since 4.1. But under these methods,
+everything is still synchronous. <code>aget()</code> calls <code>get()</code> in a worker thread, and that thread waits for the database:</p>
+<div class="highlight"><pre><span></span><code>Django
+  await Book.objects.aget()  -&gt;  worker thread  -&gt;  get()  -&gt;  synchronous driver  -&gt;  database
+                                 (blocked until the database answers)
+
+django-async-db
+  await Book.objects.aget()  -&gt;  get()  -&gt;  async driver  -&gt;  database
+                                 (paused: the event loop serves other requests)
+</code></pre></div>
+<p>This has two consequences for an async project:</p>
+<ul>
+<li>The queries of a request run one after the other, even with <code>asyncio.gather()</code>: they share one thread.</li>
+<li>There are no async transactions, because a transaction belongs to the connection of a thread.</li>
+</ul>
+<p>Async drivers such as asyncpg solve this for other ORMs. Django cannot use them, because its database backends are
+written with synchronous code.</p>
+<p>This project started inside <a href="https://github.com/Paperz-org/unchained">unchained</a>, an async-first framework built on
+Django, which needed the ORM to be async too. Nothing in it was specific to that framework, so it became a package that
+any Django project can use.</p>
+<h2 id="the-options">The options</h2>
+<p><strong>Rewrite the ORM with <code>async def</code>.</strong> This is the direct solution, but Django's ORM is large: the query compiler, the
+model methods, relations, signals and transactions would all exist twice, and follow each release of Django. Code that
+extends the ORM, in projects and in libraries, would need an async version as well.</p>
+<p><strong>Use another ORM.</strong> SQLAlchemy and others support async drivers. A Django project would lose its models, its migrations,
+the admin, and every library that uses them.</p>
+<p><strong>Keep Django's ORM and change how it waits.</strong> Only one thing in the ORM really needs to be async: the moment when it
+waits for the database. If synchronous code could be paused there, the rest could stay as it is.</p>
+<p>This package does the last one. SQLAlchemy chose the same solution for its own ORM, and has used it since version 1.4.</p>
+<h2 id="how-synchronous-code-can-wait">How synchronous code can wait</h2>
+<p>Python cannot <code>await</code> inside a function defined with <code>def</code>. A <a href="https://greenlet.readthedocs.io/">greenlet</a> can do
+something equivalent: it runs a function that can be paused at any point, even many calls deep, and resumed later.</p>
+<p>When you call <code>await Book.objects.aget(id=1)</code>:</p>
+<ol>
+<li>Django's own <code>get()</code> starts in a greenlet, on the event loop.</li>
+<li>It builds the query and calls the database driver, as always.</li>
+<li>The driver is an adapter. It pauses the greenlet and gives the event loop the coroutine of asyncpg, psycopg or
+   aiomysql.</li>
+<li>The event loop serves other requests until the database answers.</li>
+<li>The greenlet resumes with the answer, and <code>get()</code> creates the object.</li>
+</ol>
+<p>So the ORM is Django's: it compiles the queries, creates the objects, sends the signals and handles the transactions.
+The greenlet functions, the connection pool and part of the driver adapters are SQLAlchemy's, which is why it is a
+dependency. They have been used in production for years, and writing them again would only add bugs.</p>
+<h2 id="connections-and-transactions">Connections and transactions</h2>
+<p>Django keeps one connection per thread. On an event loop, all requests share one thread, so this package keeps
+connections in another way:</p>
+<ul>
+<li>Outside of a transaction, each query takes a connection from the pool and gives it back. Several queries of one request
+  can run at the same time.</li>
+<li><code>async with atomic()</code> gives one connection to the current task until the end of the block. Then it runs the code of
+  Django's <code>transaction.atomic</code>.</li>
+</ul>
+<h2 id="middleware">Middleware</h2>
+<p>An async request uses no thread only if nothing in it needs one. In Django, one synchronous middleware is enough to give
+every request a thread, and <code>startproject</code> enables seven of them. So this package runs the synchronous middleware in a
+greenlet too, all of it in one.</p>
+<p>Code that had a thread for each request may count on it. The most common case is a middleware that keeps the current user
+in a <code>threading.local</code>: on an event loop, a request could see the user of another one. So each request gets its own
+content for all <code>threading.local</code> objects, which is put in place each time its code runs. This does not depend on a list
+of libraries: every object is found when the project starts, or when it is created later.</p>
+<h2 id="what-it-costs">What it costs</h2>
+<ul>
+<li><strong>Greenlets and the pool add work to each query.</strong> It is less than the trips to a thread that they replace, but more than
+  plain synchronous code: for short queries, Django's sync views still answer more requests per second.</li>
+<li><strong>It uses more memory</strong> than Django's own engines, mostly with asyncpg.</li>
+<li><strong>Synchronous code runs on the event loop</strong>, including your <code>save()</code> methods, signal receivers and synchronous
+  middleware. Queries let the loop go, but anything else that is slow blocks it. A
+  <a href="../guide/#code-that-blocks">warning</a> finds such code in development.</li>
+<li><strong>It depends on private parts of Django</strong>, listed below. Each release of Django is tested before it is allowed.</li>
+</ul>
+<p>The <a href="../benchmarks/">benchmarks</a> show what this gives in practice.</p>
+<h2 id="what-is-replaced-in-django">What is replaced in Django</h2>
+<p>Once the app is installed:</p>
 <table>
 <thead>
 <tr>
@@ -626,7 +829,7 @@ ORM: the greenlets, the pool and some adapters for the drivers are its own, whic
 </thead>
 <tbody>
 <tr>
-<td><code>sync_to_async</code>, for the ORM, content types and database sessions</td>
+<td><code>sync_to_async</code>, for the ORM, content types, database sessions and the async paginator</td>
 <td>the async methods use a greenlet instead of a thread</td>
 </tr>
 <tr>
@@ -635,7 +838,19 @@ ORM: the greenlets, the pool and some adapters for the drivers are its own, whic
 </tr>
 <tr>
 <td>the check behind <code>SynchronousOnlyOperation</code></td>
-<td>sync queries are allowed in a greenlet; they are still refused in plain async code</td>
+<td>synchronous queries are allowed in a greenlet; they are still refused in plain async code</td>
+</tr>
+<tr>
+<td>how the middleware is loaded, for ASGI</td>
+<td>synchronous middleware runs in a greenlet instead of a thread</td>
+</tr>
+<tr>
+<td>the receivers of signals called with <code>asend()</code>, and the end of a request</td>
+<td>they run on the event loop; the connections of a thread are only closed if there is one</td>
+</tr>
+<tr>
+<td><code>threading.local</code></td>
+<td>each request has its own content</td>
 </tr>
 <tr>
 <td><code>async_to_sync</code></td>
@@ -650,12 +865,11 @@ ORM: the greenlets, the pool and some adapters for the drivers are its own, whic
 <p>The docstrings of the modules in
 <a href="https://github.com/mde-pach/django-async-db/tree/main/src/django_async_db">the source</a> say what each one does in the
 library, why it changes and what it costs.</p>
-<h2 id="the-warning">The warning</h2>
-<p>Between two pauses of the greenlet, the event loop is blocked. The time is taken before and after each of these steps,
-and the time of the processor tells a calculation from a wait.</p>
+<h2 id="the-warning-about-blocking-code">The warning about blocking code</h2>
+<p>Between two pauses of the greenlet, the event loop is blocked. The package takes the time before and after each of these
+steps, and the processor time tells a calculation from a wait.</p>
 <p>Measured on a laptop (Apple silicon, Python 3.14), this takes 2 to 3 microseconds of processor time for each step, and
-there are a few steps in a query. When it is off, the only thing left is a comparison, which does not show in the
-measures.</p>
+there are a few steps in a query. When it is off, the only thing left is a comparison, too small to measure.</p>
 <h2 id="versions">Versions</h2>
 <p>Some of what is used in Django, asgiref, SQLAlchemy, asyncpg and psycopg is private, and may change in any version. So
 the versions are limited to those that the tests run with:</p>
